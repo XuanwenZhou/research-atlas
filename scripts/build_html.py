@@ -21,7 +21,9 @@ def build(data, output, strict=False):
     out = output.parent
     write_json(out / 'project-data.json', data)
     write_json(out / 'groups.json', data['groups'])
-    write_json(out / 'edges.json', dict(edges=data['edges'], research_tracks=[dict(id=t['id'], edges=t.get('edges', [])) for t in data['research_tracks']]))
+    write_json(out / 'edges.json', dict(edges=data['edges'], research_tracks=[
+        {k: t[k] for k in ('id', 'target_method_id', 'method_ids', 'global_edge_ids') if k in t}
+        | {'edges': t.get('edges', [])} for t in data['research_tracks']]))
     write_json(out / 'validation.json', report)
     write_json(out / 'unresolved.json', dict(issues=report['warnings'], manual=data['metadata'].get('unresolved', [])))
     export(data, out)
@@ -34,9 +36,17 @@ def build(data, output, strict=False):
         '|---|---:|---:|---:|---:|---:|---:|',
         *[f"| {r['name']} | {r['total']} | {r['earlier']} | {r['recent'][ry[0]]} | {r['recent'][ry[1]]} | {r['recent'][ry[2]]} | {r['unknown']} |" for r in cov['rows']]
     ]
+    marks = Counter(m['milestone']['kind'] for m in data['methods']
+                    if (m.get('milestone') or {}).get('verification') == 'verified')
+    resources = [m.get('reproduction') or {} for m in data['methods']]
+    implementations = sum(bool(r.get('code')) for r in resources)
+    budgets = sum(any(r.get(k) for k in ('training', 'inference', 'calls')) for r in resources)
     md = ['# 文献检索与核验报告', '', f"领域：{data['metadata'].get('domain', '')}",
           f"检索截止：{data['metadata'].get('search_cutoff') or '未记录'}", f"构建时间（UTC）：{dt.datetime.now(dt.timezone.utc).isoformat()}",
           '', '## 实际数据', '', *[f'- {k}: {v}' for k, v in counts.items()],
+          '', '## 标注与复现资料', '',
+          f"领域开创 {marks['field']} 项，分支开创 {marks['branch']} 项，关键突破 {marks['breakthrough']} 项。",
+          f"已记录代码公开情况的方法有 {implementations} 项，含训练、推理或调用用量的方法有 {budgets} 项。",
           '', '## 一级方向 × 近年覆盖', '', *cov_lines,
           '', '## 覆盖与限制', '', str(data['metadata'].get('coverage_limitations') or '未记录'),
           '', '结构检查通过；未在本次构建中进行在线链接访问、原文重读或浏览器交互测试。',

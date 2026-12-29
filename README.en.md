@@ -108,7 +108,15 @@ Add the new methods, taxonomy assignments, and evidence-backed relations while p
 then rebuild the HTML atlas and bibliography exports.
 ```
 
-You can also take the generated project JSON as a starting point to drill down into a narrower sub-topic roadmap.
+Start from a single paper with a PDF, link, or title.
+
+```text
+Use $research-evolution-map to trace this paper’s predecessors, later improvements,
+and parallel approaches. Identify foundational work and breakthroughs where evidence
+supports them. Check code, weights, compute, datasets, and model usage.
+```
+
+In the [3DGS example](examples/3dgs/README.md), search for `2DGS` and open 论文回溯. This focused view uses only verified technical links grounded in the original papers. Select 复现 to inspect repository links, license terms, dated GitHub stars, and resource estimates. Customize both the catalog and the graph with 显示内容.
 
 <a name="workflow"></a>
 
@@ -184,7 +192,7 @@ Suggested steps to explore the live demo:
 <details>
 <summary>Screenshots: method details, search neighborhood, and primary-source evidence</summary>
 
-![Paper metadata, core mechanisms, limitations, and survey citations](docs/images/3dgs-method-detail.png)
+![2DGS reproduction details and GPU rental estimate](docs/images/3dgs-method-detail.png)
 
 ![Searching Endo-4DGS to focus on directly connected methods](docs/images/3dgs-node-relations.png)
 
@@ -264,6 +272,10 @@ python scripts/export_bibliography.py project.json --output-dir output
 Building produces the standalone HTML atlas, full JSON, taxonomy & relation JSONs, CSV/BibTeX bibliographies, validation/verification reports, and an unverified-items list. Pass `--strict` to treat unverified warnings as errors during final acceptance checks.
 
 </details>
+
+### Upgrades and rollback
+
+Back up your project directory before an upgrade. The full-project JSON export (完整项目 JSON) preserves tracks even with active filters. To roll back, retain your recent changes separately, unpack the previous [GitHub release](https://github.com/XuanwenZhou/research-atlas/releases) into a clean directory and use its matching project backup. The original snapshot is [v1.0.0](https://github.com/XuanwenZhou/research-atlas/releases/tag/v1.0.0).
 
 <a name="directory-structure"></a>
 

@@ -5,7 +5,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from data_model import read_json, validate, duplicate_candidates, merge_papers, arxiv_key
+from trace_paper import trace
+from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
 from build_html import build
 from export_bibliography import export, bib_escape
 
@@ -159,6 +160,124 @@ class PipelineTests(unittest.TestCase):
             report_md = (Path(tmp) / 'verification-report.md').read_text(encoding='utf-8')
             self.assertIn('## 一级方向 × 近年覆盖', report_md)
             self.assertIn('| 表示机制 |', report_md)
+
+    def test_cutoff_excludes_future_work(self):
+        rows = coverage_summary(self.data)['rows']
+        self.assertEqual(sum(x['total'] for x in rows), 4)
+        self.assertEqual(sum(x['recent']['2026'] for x in rows), 0)
+        self.data['papers'][2]['first_public_date'] = '2026-11-12'
+        self.assertEqual(sum(x['total'] for x in coverage_summary(self.data)['rows']), 4)
+
+    def test_legacy_project_accepts_missing_options(self):
+        for m in self.data['methods']:
+            m.pop('reproduction', None)
+            m.pop('milestone', None)
+        self.assertFalse(self.codes())
+
+    def test_mark_references_a_method_paper(self):
+        self.data['methods'][0]['milestone']['paper_id'] = 'p-beta'
+        self.assertIn('milestone', self.codes())
+
+    def test_origin_requires_prior_work_and_independent_adoption(self):
+        mark = self.data['methods'][0]['milestone']
+        mark['evidence'].pop()
+        self.assertIn('milestone_evidence', self.codes())
+        mark['kind'] = 'branch'
+        self.assertFalse(self.codes())
+        mark['evidence'] = [e for e in mark['evidence'] if e['role'] != 'prior_art']
+        self.assertIn('milestone_evidence', self.codes())
+
+    def test_same_paper_cannot_replicate_itself(self):
+        mark = self.data['methods'][2]['milestone']
+        for e, path in zip(mark['evidence'], ('html/2401.00001v1#S1', 'pdf/2401.00001v2.pdf')):
+            e['url'] = 'https://arxiv.org/' + path
+        self.assertIn('milestone_evidence', self.codes())
+        mark.update(verification='disputed', evidence=[])
+        self.assertFalse(self.codes())
+        self.assertIn('milestone_pending', self.warn_codes())
+
+    def test_abstract_cannot_confirm_breakthrough(self):
+        self.data['methods'][2]['milestone']['evidence'][0]['access_level'] = 'abstract'
+        self.assertIn('milestone_evidence', self.codes())
+
+    def test_merge_retargets_mark_and_survey(self):
+        merged = merge_papers(self.data, {'p-alpha': 'p-beta'})
+        self.assertEqual(merged['methods'][0]['milestone']['paper_id'], 'p-beta')
+        self.assertEqual(merged['surveys'][0]['references'][0]['paper_id'], 'p-beta')
+        self.assertFalse(validate(merged)['errors'])
+
+    def test_star_count_needs_dated_github_source(self):
+        code = dict(status='official', url='https://github.com/example/demo', stars=0)
+        self.data['methods'][0]['reproduction'] = dict(code=code)
+        self.assertIn('star_snapshot', self.codes())
+        code['checked_at'] = '2026-11-11'
+        self.assertFalse(self.codes())
+        code['url'] = 'https://example.org'
+        self.assertIn('star_snapshot', self.codes())
+        code['stars'] = -1
+        self.assertIn('resource_number', self.codes())
+
+    def test_optional_prices_and_invalid_counts(self):
+        r = self.data['methods'][2]['reproduction']
+        model = r['calls']['models'][0]
+        del model['input_usd_per_million']
+        r['training'] = [dict(name='trial', basis='synthetic', gpus=2, minutes=12.5)]
+        self.assertFalse(self.codes())
+        for row, field, value in [(model,'retries',-1), (model,'agents',1.1), (model,'rounds',False),
+                                  (model,'output_tokens',None), (r['calls'],'tasks',0),
+                                  (r['training'][0],'gpu_hour_cny',-2)]:
+            saved = row.get(field)
+            row[field] = value
+            self.assertIn('resource_number', self.codes())
+            row[field] = saved
+
+    def test_metadata_only_and_repeated_analysis(self):
+        self.data['metadata']['is_synthetic'] = False
+        m = self.data['methods'][0]
+        m['contributions'] = m['mechanism']
+        m['evidence'] = [dict(field='mechanism', source_id='x', access_level='metadata')]
+        self.assertTrue({'metadata_only_method','repeated_analysis','analysis_source'} <= self.warn_codes())
+        m['verification'] = 'verified'
+        self.assertIn('unsupported_analysis', self.warn_codes())
+
+    def verify_edge(self, index):
+        e = self.data['edges'][index]
+        e.update(verification='verified', claim_basis='fact',
+                 evidence=[dict(source_type='primary_paper', access_level='full_text',
+                                source_id='test', locator='§2', summary='fixture', checked_at='2026-11-11')])
+        return e
+
+    def test_trace_does_not_cross_pending_edge(self):
+        self.verify_edge(1)
+        self.assertEqual(trace(self.data,'m-alpha')['method_ids'], ['m-alpha'])
+        e = self.verify_edge(0)
+        e['evidence'][0]['access_level'] = 'abstract'
+        self.assertEqual(trace(self.data,'m-alpha')['global_edge_ids'], [])
+        self.assertEqual(trace(self.data,'m-beta')['global_edge_ids'], ['e-2'])
+
+    def test_trace_directions_depth_and_parallel(self):
+        for i in range(4):
+            self.verify_edge(i)
+        before = copy.deepcopy(self.data)
+        t = trace(self.data, 'm-beta', parallel=['m-delta'])
+        self.assertEqual(t['global_edge_ids'], ['e-1', 'e-2'])
+        self.assertNotIn('m-alpha-module', t['method_ids'])
+        self.assertIn('m-delta', t['method_ids'])
+        self.assertEqual(trace(self.data,'m-alpha',depth=1)['global_edge_ids'], ['e-1'])
+        self.assertEqual(before,self.data)
+        self.data['research_tracks'].append(t)
+        self.assertFalse(self.codes())
+        t['target_method_id'] = 'm-alpha-module'
+        self.assertIn('track_target', self.codes())
+
+    def test_trace_cycle_stops_and_theme_is_not_a_path(self):
+        for i in (0,1,3):
+            self.verify_edge(i)
+        self.data['edges'].append(dict(self.data['edges'][1], id='cycle', source='m-gamma', target='m-alpha'))
+        t = trace(self.data,'m-alpha')
+        self.assertEqual(t['method_ids'], ['m-alpha','m-beta','m-gamma'])
+        with self.assertRaises(ValueError):
+            trace(self.data,'unknown')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

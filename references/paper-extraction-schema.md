@@ -33,3 +33,12 @@ surveys：id、title、url/source_id、authors、日期、access_level、taxonom
 research_tracks：id、name、definition、enabled、method_ids、groups（同分类形状）、assignments（method、primary、memberships、role、reason）、edges（专题新增）、inclusions/exclusions（ID及理由）、global_edge_ids（可选，选择复用的全域边ID），可选 sections、update、date_audits、evidence。
 
 metadata：schema_version="1.0"、domain、title、description、version、search_cutoff、search_range、search_log（实际 date/channel/query/scope/hits/included/excluded/failures）、coverage_limitations、first_html_delivered（交付记录）、review_decisions、unresolved、is_synthetic。统计由脚本计算，不能相信手填数量。完整示例见 assets/example-data.json。
+
+## 可选扩展
+
+项目格式仍为 `1.0`。旧项目可省略以下全部字段。
+
+- `methods[].milestone` 每方法至多一项，填 `kind`（field、branch 或 breakthrough）、`scope`（具体范围）、`reason`（一句话）、`paper_id`（须属于该方法）、`verification` 和 `evidence[]`。只有 verified 显示。代表性 `featured` 独立保留。
+- 标注证据沿用原字段，增加 `role`。开创需原文 origin、前作 prior_art 和独立采用 adoption。领域开创至少提供两条不同分支的独立采用文献。突破需可比实验 comparison 和独立验证 replication。前作可引用摘要，其余须有原始全文、定位、概述和核验日。程序能检查来源是否重复，团队独立性与实验可比性由研究者回查。
+- `methods[].reproduction` 保存代码、复现概览、训练、推理、数据规模和调用费用，详见[复现指南](reproduction.md)。来源类型可补 project、repository 和官方价目表。
+- `research_tracks[].target_method_id` 指定单篇回溯的目标，必须属于 `method_ids`。省略 groups 与 assignments 时复用全域分类。专题仅显示有原文依据的已核技术边，全域数据保持不变。

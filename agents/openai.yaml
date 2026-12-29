@@ -1,9 +1,9 @@
 interface:
   display_name: "Research Atlas｜科研技术图谱"
-  short_description: "主动检索综述与近年顶会论文，整理技术分类与有据演进关系，生成交互式科研图谱"
+  short_description: "从领域或单篇论文追溯技术脉络，核对关键工作与复现条件，生成交互式科研图谱"
   icon_small: "./assets/research-atlas-icon.png"
   icon_large: "./assets/research-atlas-logo.svg"
   brand_color: "#1D3C6A"
-  default_prompt: "使用 $research-evolution-map 全面梳理该领域综述与近三年主流顶会/预印本论文，主动分批检索各技术分支，提取方法、归纳分类、核查有据演进关系，生成交互式 HTML 技术演进图和文献清单。"
+  default_prompt: "使用 $research-evolution-map，从给定的领域或论文出发，检索前作、后续研究与平行路线，核对方法贡献、局限、代码和复现成本，生成离线技术演进图与文献清单。"
 policy:
   allow_implicit_invocation: false

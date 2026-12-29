@@ -205,7 +205,52 @@
           "locator": "示例表1"
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "milestone": {
+        "kind": "field",
+        "paper_id": "p-alpha",
+        "scope": "虚构领域",
+        "verification": "verified",
+        "reason": "示例方法引入统一表示，后续研究分别发展自适应表示和优化方法。",
+        "evidence": [
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "origin",
+            "source_id": "fictional-origin",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          },
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "prior_art",
+            "source_id": "fictional-prior_art",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          },
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "adoption",
+            "source_id": "fictional-adoption",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          },
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "adoption",
+            "source_id": "fictional-independent-adoption",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          }
+        ]
+      }
     },
     {
       "id": "m-alpha-module",
@@ -286,7 +331,66 @@
           "locator": "示例表1"
         }
       ],
-      "evidence": []
+      "evidence": [],
+      "reproduction": {
+        "summary": "虚构的多智能体评测。每份材料由三个智能体协作审阅四轮，单价和用量均为假设值。",
+        "code": {
+          "status": "not_found"
+        },
+        "datasets": [
+          {
+            "name": "模拟审阅材料",
+            "total": "共 100 份",
+            "used": "每任务一份",
+            "basis": "虚构示例"
+          }
+        ],
+        "calls": {
+          "tasks": 100,
+          "tool_usd": 0,
+          "basis": "模拟用量与单价，仅供试算。每次重试按一次完整调用计费。",
+          "models": [
+            {
+              "name": "虚构模型 A",
+              "agents": 3,
+              "rounds": 4,
+              "calls_per_round": 1,
+              "retries": 0,
+              "input_tokens": 2000,
+              "output_tokens": 250,
+              "input_usd_per_million": 1.5,
+              "output_usd_per_million": 6
+            }
+          ]
+        }
+      },
+      "milestone": {
+        "kind": "breakthrough",
+        "paper_id": "p-beta",
+        "scope": "虚构分支",
+        "verification": "verified",
+        "reason": "模拟实验中，所需输入从十二张图像降到三张，复现实验得到相近的精度。",
+        "evidence": [
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "comparison",
+            "source_id": "fictional-comparison",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          },
+          {
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "role": "replication",
+            "source_id": "fictional-replication",
+            "locator": "虚构示例表 1",
+            "summary": "模拟资料，仅供界面测试。",
+            "checked_at": "2026-11-11"
+          }
+        ]
+      }
     },
     {
       "id": "m-gamma",

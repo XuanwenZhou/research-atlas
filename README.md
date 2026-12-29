@@ -106,7 +106,17 @@ Windows 用户目录通常为 `%USERPROFILE%/.agents/skills/research-evolution-m
 补充方法、技术分类与关系依据，保留已有 ID，并重新生成 HTML 和文献清单。
 ```
 
-已有数据也可用于进一步整理专题方向。
+也可以从一篇论文开始。
+
+```text
+使用 $research-evolution-map，从这篇论文的 PDF、链接或题名出发，
+回查关键前作，追踪后续改进，补查同期的其他路线。
+标注有依据的开创和突破论文，核对代码、权重、算力、数据规模和调用费用。
+```
+
+打开 [3DGS 示例](examples/3dgs/README.md)，搜索 `2DGS`，点击“论文回溯”。专题只沿有原文依据的技术关系画箭头。切换到“复现”可查看官方仓库、许可、星标日期和资源用量。用“显示内容”选择栏目，合集和图谱共享设置。
+
+[如何判断开创与突破](references/evidence-and-verification.md#开创与突破) · [如何估算复现成本](references/reproduction.md) · [从已有项目生成专题](references/research-workflow.md#单篇论文回溯)
 
 <a name="工作流程"></a>
 
@@ -168,7 +178,7 @@ GitHub 文件页面显示 HTML 源码；首屏“在线体验”提供浏览入�
 <details>
 <summary><strong>查看完整操作演示</strong>：分类、详情、关系依据、技术路径和导出</summary>
 
-![3DGS 实际操作：分类筛选、论文详情、节点关联、关系依据、技术路径、年份筛选和明暗主题](docs/images/3dgs-demo.gif)
+![早期版本的 3DGS 操作演示，分类筛选、论文详情、节点关联、关系依据、技术路径、年份筛选和明暗主题](docs/images/3dgs-demo.gif)
 
 可以从这些操作开始体验：
 
@@ -182,7 +192,7 @@ GitHub 文件页面显示 HTML 源码；首屏“在线体验”提供浏览入�
 <details>
 <summary>方法详情、搜索关联和原文依据截图</summary>
 
-![论文信息、机制、局限与综述引用](docs/images/3dgs-method-detail.png)
+![2DGS 复现条件与租价试算](docs/images/3dgs-method-detail.png)
 
 ![搜索 Endo-4DGS 后保留直接关联节点](docs/images/3dgs-node-relations.png)
 
@@ -262,6 +272,10 @@ python scripts/export_bibliography.py project.json --output-dir output
 构建会输出 HTML、完整 JSON、分类和关系数据、CSV/BibTeX、校验报告及待核清单。`--strict` 会把待核等警告也视为失败，适用于完成核验后的验收。
 
 </details>
+
+### 升级与回退
+
+升级前备份调研项目目录。新版也可从“导出格式”选择“完整项目 JSON”另存所有数据。若需回退，从 [GitHub Releases](https://github.com/XuanwenZhou/research-atlas/releases) 下载上一版，在新目录中解压，配合对应的项目备份使用。先保留升级后的新增资料。首个回退点为 [v1.0.0](https://github.com/XuanwenZhou/research-atlas/releases/tag/v1.0.0)。
 
 <a name="目录结构"></a>
 

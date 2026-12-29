@@ -42,6 +42,8 @@ def date_ok(s):
         return False
 
 def valid_url(s):
+    if not isinstance(s, str):
+        return False
     try:
         p = urlparse(s)
         return p.scheme in {'http', 'https'} and bool(p.hostname) and not any(c.isspace() for c in s)
@@ -58,6 +60,139 @@ def duplicate_candidates(data):
                 buckets.setdefault((kind, value), []).append(p['id'])
     return [{'kind': k, 'key': v, 'paper_ids': ids, 'action': 'review_required'}
             for (k, v), ids in sorted(buckets.items()) if len(ids) > 1]
+
+def located(e):
+    return (isinstance(e, dict) and (e.get('source_id') or valid_url(e.get('url') or ''))
+            and e.get('locator') and e.get('checked_at') and date_ok(e['checked_at'])
+            and (e.get('summary') or e.get('quote')))
+
+
+def primary_text(e):
+    return (located(e) and e.get('source_type') == 'primary_paper'
+            and e.get('access_level') == 'full_text')
+
+
+def verified_technical(edge):
+    return (edge.get('type') in ('direct', 'extension', 'borrow')
+            and edge.get('verification') == 'verified' and edge.get('claim_basis') == 'fact'
+            and any(primary_text(e) for e in edge.get('evidence') or []))
+
+
+def source_key(e):
+    url = e.get('url')
+    if not valid_url(url):
+        return str(e.get('source_id') or '')
+    parsed = urlparse(url)
+    if parsed.hostname in ('arxiv.org', 'www.arxiv.org'):
+        return 'arxiv:' + arxiv_key(re.sub(r'^/(?:abs|pdf|html)/', '', parsed.path))
+    return (parsed.hostname or '') + parsed.path.rstrip('/')
+
+
+def validate_details(method, loc, issue):
+    """Optional fields. A verified landmark needs both original and independent work."""
+    def error(code, msg):
+        issue('error', code, loc, msg)
+
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    mark = method.get('milestone')
+    if mark is not None:
+        if (not isinstance(mark, dict) or mark.get('kind') not in ('field', 'branch', 'breakthrough')
+                or mark.get('verification') not in tuple(STATUS)
+                or mark.get('paper_id') not in (method.get('paper_ids') or [])
+                or not all(text(mark.get(k)) for k in ('scope', 'reason'))):
+            error('milestone', '标注须明确类型、对应论文、范围、理由和核验状态')
+        elif (not isinstance(mark.get('evidence', []), list)
+              or any(not isinstance(e, dict) for e in mark.get('evidence', []))):
+            error('milestone_evidence', '标注证据须为对象数组')
+        elif mark['verification'] == 'verified':
+            evidence = mark.get('evidence', [])
+
+            def refs(role):
+                return {source_key(e) for e in evidence if primary_text(e) and e.get('role') == role}
+
+            if mark['kind'] == 'breakthrough':
+                sufficient = refs('comparison') and refs('replication') - refs('comparison')
+            else:
+                origins = refs('origin')
+                adopted = refs('adoption') - origins
+                prior = {source_key(e) for e in evidence if located(e) and e.get('role') == 'prior_art'
+                         and e.get('access_level') in ('full_text', 'abstract')}
+                minimum = 2 if mark['kind'] == 'field' else 1
+                sufficient = origins and prior - origins - adopted and len(adopted) >= minimum
+            if not sufficient:
+                error('milestone_evidence', '开创须回查前作与独立采用，突破须有可比实验和独立验证')
+        else:
+            issue('warning', 'milestone_pending', loc, '不展示待核或有争议的标注')
+
+    r = method.get('reproduction')
+    if r is None:
+        return
+    if not isinstance(r, dict):
+        error('reproduction', '复现信息须为对象')
+        return
+
+    def number(row, key, *, integer=False, positive=False, required=False):
+        v = row.get(key)
+        if v is None and not required:
+            return
+        if (type(v) not in ((int,) if integer else (float, int))
+                or not 0 <= v <= 2**53 - 1 or (positive and not v)):
+            error('resource_number', f'{key} 缺失或数值无效')
+
+    def rows(obj, key):
+        items = obj.get(key, [])
+        if not isinstance(items, list) or any(not isinstance(i, dict) for i in items):
+            error('resource_rows', key + ' 须为对象数组')
+            return []
+        return items
+
+    code = r.get('code')
+    if code is not None:
+        if not isinstance(code, dict) or code.get('status') not in ('official', 'third_party', 'not_found', 'unconfirmed'):
+            error('code_status', '请区分官方代码、第三方复现、未找到或未确认')
+        else:
+            url = code.get('url')
+            if (url or code['status'] in ('official', 'third_party')) and not valid_url(url):
+                error('code_url', '实现须有仓库链接')
+            if code.get('license_url') and not valid_url(code['license_url']):
+                error('unsafe_url', '许可链接无效')
+            if code.get('stars') is not None:
+                number(code, 'stars', integer=True)
+                if (not text(url) or not valid_url(url) or urlparse(url).hostname not in ('github.com', 'www.github.com')
+                        or not text(code.get('checked_at')) or len(code['checked_at']) != 10
+                        or not date_ok(code['checked_at'])):
+                    error('star_snapshot', 'GitHub 星标须有仓库链接和完整查询日期')
+
+    for key in ('training', 'inference', 'datasets'):
+        for row in rows(r, key):
+            if not text(row.get('name')) or not text(row.get('basis')):
+                error('resource_basis', key + ' 需说明实验范围和数据依据')
+            if key != 'datasets':
+                for k in ('gpus', 'runs'):
+                    number(row, k, integer=True, positive=True)
+                number(row, 'minutes', positive=True)
+                number(row, 'gpu_hour_cny')
+
+    calls = r.get('calls')
+    if calls is not None:
+        if not isinstance(calls, dict) or not text(calls.get('basis')) or not calls.get('models'):
+            error('call_basis', '调用估算须注明模型及用量依据')
+            return
+        number(calls, 'tasks', integer=True, positive=True, required=True)
+        number(calls, 'tool_usd')
+        for row in rows(calls, 'models'):
+            if not text(row.get('name')):
+                error('model_name', '模型名称缺失')
+            for k in ('agents', 'rounds', 'calls_per_round'):
+                number(row, k, integer=True, positive=True)
+            number(row, 'retries', integer=True)
+            for k in ('input_tokens', 'output_tokens'):
+                number(row, k, integer=True, required=True)
+            for k in ('input_usd_per_million', 'output_usd_per_million'):
+                number(row, k)
+
 
 def validate(data):
     errors, warnings = [], []
@@ -166,7 +301,25 @@ def validate(data):
         if m.get('problem') and m.get('mechanism') and title_key(m['problem']) == title_key(m['mechanism']):
             issue('warning', 'problem_equals_mechanism', loc, 'problem 与 mechanism 内容重复；无独立问题陈述时请置 null')
         state(m, loc)
-        sources(m, loc)
+        ev = sources(m, loc)
+        validate_details(m, loc, issue)
+        if (not meta.get('is_synthetic') and ev
+                and all(e.get('access_level') in ('metadata', 'metadata_only') for e in ev)
+                and (m.get('mechanism') or m.get('contributions') or m.get('limitations'))):
+            issue('warning', 'metadata_only_method', loc, '当前只有索引证据，请移回候选队列核对原文')
+        seen_text = set()
+        for key in ('mechanism', 'contributions', 'limitations'):
+            content = title_key(m.get(key))
+            if not content:
+                continue
+            if content in seen_text:
+                issue('warning', 'repeated_analysis', loc + '.' + key, '机制、贡献或局限内容重复')
+            seen_text.add(content)
+            support = [e for e in ev if e.get('field') == key]
+            if support and not any(e.get('access_level') in ('abstract', 'full_text') and located(e) for e in support):
+                issue('warning', 'analysis_source', loc + '.' + key, '请定位原文或摘要，无法支持时留空')
+            if m.get('verification') == 'verified' and not any(primary_text(e) for e in support):
+                issue('warning', 'unsupported_analysis', loc + '.' + key, '已核结论须有对应的原文位置')
     def group_check(groups, loc):
         gm = {g.get('id'): g for g in groups}
         if len(gm) != len(groups) or any(not isinstance(k, str) or not ID.fullmatch(k) for k in gm):
@@ -243,9 +396,7 @@ def validate(data):
                 issue('warning', 'edge_basis', el, '关系说明或判断依据缺失')
             state(e, el)
             ev = sources(e, el)
-            primary = any(x.get('source_type') == 'primary_paper' and x.get('access_level') == 'full_text'
-                          and x.get('locator') and (x.get('url') or x.get('source_id')) and x.get('checked_at')
-                          and (x.get('summary') or x.get('quote')) for x in ev)
+            primary = any(primary_text(x) for x in ev)
             if etype != 'theme' and e.get('verification') == 'verified' and (e.get('claim_basis') != 'fact' or not primary):
                 issue('error', 'unsupported_verified_edge', el, '已核技术边必须是事实并有原始全文证据、位置和核验日')
             elif etype != 'theme' and not primary:
@@ -266,8 +417,20 @@ def validate(data):
     for tid, t in tables['research_tracks'].items():
         loc = 'research_tracks.' + tid
         ref(t.get('method_ids', []), tables['methods'], loc)
+        if 'target_method_id' in t:
+            target = t['target_method_id']
+            if not isinstance(target, str) or not isinstance(t.get('method_ids'), list) or target not in t['method_ids']:
+                issue('error', 'track_target', loc, '目标方法必须是专题成员')
         if 'global_edge_ids' in t:
             ref(t['global_edge_ids'], tables['edges'], loc + '.global_edge_ids')
+            if t.get('target_method_id') and isinstance(t['global_edge_ids'], list):
+                for eid in t['global_edge_ids']:
+                    edge = tables['edges'].get(eid) if isinstance(eid, str) else None
+                    if edge and not verified_technical(edge):
+                        issue('warning', 'trace_edge_omitted', loc, '专题自动隐藏非技术关系或未核关系')
+                    if edge and isinstance(t.get('method_ids'), list) and any(
+                            edge[k] not in t['method_ids'] for k in ('source', 'target') if k in edge):
+                        issue('error', 'track_edge_membership', loc, '专题关系两端须在专题内')
         gs = t.get('groups', [])
         assignments, edges = t.get('assignments', []), t.get('edges', [])
         if not all(isinstance(a, list) and all(isinstance(x, dict) for x in a) for a in (gs, assignments, edges)):
@@ -369,18 +532,18 @@ def coverage_summary(data):
         if root_id not in rows:
             continue
         row = rows[root_id]
-        row['total'] += 1
-        ys = [papers[pid]['first_public_date'][:4] for pid in (m.get('paper_ids') or [])
+        ys = [papers[pid]['first_public_date'] for pid in (m.get('paper_ids') or [])
               if pid in papers and isinstance(papers[pid].get('first_public_date'), str) and len(papers[pid]['first_public_date']) >= 4]
-        y = min(ys) if ys else None
+        if ys and isinstance(cutoff, str) and cutoff and min(ys)[:len(cutoff)] > cutoff:
+            continue
+        row['total'] += 1
+        y = min(ys)[:4] if ys else None
         if not y:
             row['unknown'] += 1
         elif y in row['recent']:
             row['recent'][y] += 1
         elif y < recent[0]:
             row['earlier'] += 1
-        else:
-            row['recent'][recent[-1]] += 1
     return dict(recent_years=recent, rows=list(rows.values()))
 
 def merge_papers(data, plan):
@@ -412,8 +575,15 @@ def merge_papers(data, plan):
         if a.get('verification') != b.get('verification'):
             b['verification'] = 'pending'
     result['papers'] = [p for p in result['papers'] if p['id'] not in plan]
+    for survey in result.get('surveys', []):
+        for item in survey.get('references') or []:
+            if isinstance(item, dict) and item.get('paper_id') in plan:
+                item['paper_id'] = plan[item['paper_id']]
     for m in result['methods']:
         m['paper_ids'] = list(dict.fromkeys(plan.get(i, i) for i in m['paper_ids']))
+        mark = m.get('milestone')
+        if mark:
+            mark['paper_id'] = plan.get(mark['paper_id'], mark['paper_id'])
     result['metadata'].setdefault('paper_id_redirects', {}).update(plan)
     result['metadata'].setdefault('change_log', []).append(dict(action='merge_papers', redirects=plan))
     return result

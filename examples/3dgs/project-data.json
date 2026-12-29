@@ -32618,16 +32618,16 @@
         "泼溅/光栅化",
         "自适应密度控制"
       ],
-      "problem": "静态场景多视角高质量渲染与训练效率",
-      "mechanism": "利用 SfM 点云初始化各向异性三维高斯；通过可微光栅化、α 混合和自适应增密，联合优化位置、形状、不透明度与球谐颜色。",
-      "contributions": null,
+      "problem": "如何从多视角照片重建场景，并实时渲染新的视角？",
+      "mechanism": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
+      "contributions": "在 Mip-NeRF 360 的九个场景上，训练三万步后，平均渲染速度为 134 帧/秒。",
       "value": "奠定后续显式高斯场景表示与实时新视角渲染基础。",
       "scenarios": null,
-      "limitations": "通常要求较可靠的相机位姿和足够视角覆盖；动态物体或严重模糊等复杂采集条件需额外处理。",
+      "limitations": "相机覆盖不足的区域仍有伪影。大场景训练时，原型的峰值显存可能超过 20 GB。",
       "featured": false,
       "featured_reason": null,
       "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -32791,8 +32791,170 @@
           "access_level": "legacy_import",
           "locator": "method-1",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4–6",
+          "summary": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7.2，表 1、表 4",
+          "summary": "在 Mip-NeRF 360 的九个场景上，训练三万步后，平均渲染速度为 134 帧/秒。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7.4",
+          "summary": "相机覆盖不足的区域仍有伪影。大场景训练时，原型的峰值显存可能超过 20 GB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到官方实现。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/graphdeco-inria/gaussian-splatting",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "README",
+          "summary": "核对代码、下载说明及查询当日的 GitHub 星标数。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "License",
+          "summary": "仅限非商业研究与评估。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "代码许可"
         }
-      ]
+      ],
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-1",
+        "scope": "实时高斯辐射场",
+        "reason": "3DGS 将可学习的三维高斯、密度控制和分块光栅化结合起来，2DGS 随后沿用这一框架重建表面。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2308.04079",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§2、§4–6",
+            "summary": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin"
+          },
+          {
+            "field": "milestone",
+            "url": "https://www.merl.com/publications/TR2001-27",
+            "source_type": "primary_paper",
+            "access_level": "abstract",
+            "locator": "摘要",
+            "summary": "早期 EWA 已用椭圆高斯核进行体渲染。此处只标注从多视图学习高斯辐射场的路线。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "EWA Volume Splatting"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2401.03890v1",
+            "source_type": "survey",
+            "access_level": "full_text",
+            "locator": "§I、§III–IV",
+            "summary": "综述将该框架与后续场景建模、定位和生成研究联系起来。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "context",
+            "title": "A Survey on 3D Gaussian Splatting"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2403.17888v1#S6.SS1",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§6.1",
+            "summary": "独立团队在 3DGS 框架中扩展渲染器。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption"
+          }
+        ]
+      },
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/graphdeco-inria/gaussian-splatting",
+          "url_status": "verified",
+          "stars": 24839,
+          "checked_at": "2026-12-29",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载（14 GB）",
+          "license": "仅限非商业研究与评估",
+          "license_url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md"
+        },
+        "summary": "单张 A6000 训练 Mip-NeRF 360 的一个场景平均用时 41 分 33 秒。按九个场景各训练一次估算，约需 6.23 卡时。",
+        "training": [
+          {
+            "name": "Mip-NeRF 360 · 每场景三万步",
+            "hardware": "A6000",
+            "gpus": 1,
+            "minutes": 41.55,
+            "runs": 9,
+            "memory": "大场景峰值可超过 20 GB，官方建议配置 24 GB 显存",
+            "basis": "论文第 7 节实测与官方配置建议"
+          }
+        ],
+        "inference": [
+          {
+            "name": "新视角渲染",
+            "input": "Mip-NeRF 360，三万步模型",
+            "hardware": "A6000",
+            "gpus": 1,
+            "throughput": "平均 134 帧/秒",
+            "memory": "除完整模型外，光栅化另需 30–500 MB 显存",
+            "basis": "论文表 1、第 7.4 节"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "Mip-NeRF 360",
+            "used": "本组使用九个场景",
+            "basis": "论文第 7.2 节、表 4"
+          }
+        ]
+      }
     },
     {
       "id": "method-2",
@@ -37808,6 +37970,16 @@
           "access_level": "legacy_import",
           "locator": "method-65",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/abs/2411.14974",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "摘要",
+          "summary": "以三维平滑凸基元替代椭球高斯，让局部形状更匹配真实几何。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -37828,8 +38000,8 @@
       "modules": [
         "其他表示"
       ],
-      "problem": "研究可形变径向核，改善传统高斯核表达边界与局部复杂形状的能力。",
-      "mechanism": "研究可形变径向核，改善传统高斯核表达边界与局部复杂形状的能力。",
+      "problem": "固定椭圆轮廓的高斯核难以贴合尖锐边界。",
+      "mechanism": "用可变形的平面径向核表示场景，沿不同方向调节半径，并单独控制边缘锐度。",
       "contributions": null,
       "value": "",
       "scenarios": null,
@@ -37837,7 +38009,7 @@
       "featured": false,
       "featured_reason": null,
       "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "chen",
@@ -37857,6 +38029,16 @@
           "access_level": "legacy_import",
           "locator": "method-66",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2412.11752v2#S1",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§1、§4",
+          "summary": "用可变形的平面径向核表示场景，沿不同方向调节半径，并单独控制边缘锐度。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -38453,6 +38635,16 @@
           "access_level": "legacy_import",
           "locator": "method-75",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/abs/2311.12775",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "摘要",
+          "summary": "用表面对齐正则化组织高斯，再提取网格并可将高斯绑定到网格，连接快速渲染与显式表面重建。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -38692,16 +38884,16 @@
       "modules": [
         "泼溅/光栅化"
       ],
-      "problem": "体高斯对清晰几何表面约束不足",
-      "mechanism": "用局部平面二维高斯面元，结合法线、深度等几何规则，提高表面一致性与网格提取。",
-      "contributions": null,
-      "value": "由体积基元改为表面基元，并重新设计渲染与规则。",
+      "problem": "如何让不同视角下重建的表面位置保持一致？",
+      "mechanism": "用有朝向的二维高斯圆盘表示表面，计算视线与圆盘的交点，再用深度畸变和法线一致性约束几何形状。",
+      "contributions": "在 DTU 的 15 个场景上，三万步模型的平均 Chamfer 距离为 0.80，论文中对照的 3DGS 为 1.96。",
+      "value": null,
       "scenarios": null,
-      "limitations": "几何约束更强，但薄体、半透明及复杂体积外观可能需要额外表示。",
+      "limitations": "玻璃等半透明表面难以准确重建，高亮区域可能出现孔洞。",
       "featured": false,
       "featured_reason": null,
       "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -38761,8 +38953,115 @@
           "access_level": "legacy_import",
           "locator": "method-78",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2403.17888v1#S4",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4–5",
+          "summary": "用有朝向的二维高斯圆盘表示表面，计算视线与圆盘的交点，再用深度畸变和法线一致性约束几何形状。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2403.17888v1#S6.T3",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 3",
+          "summary": "在 DTU 的 15 个场景上，三万步模型的平均 Chamfer 距离为 0.80，论文中对照的 3DGS 为 1.96。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2403.17888v1#S7",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7，图 12",
+          "summary": "玻璃等半透明表面难以准确重建，高亮区域可能出现孔洞。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.17888v1#S6.SS1",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§6.1–6.2，表 3",
+          "summary": "使用一张 RTX 3090，DTU 每场景 49 或 69 张图，三万步平均 18.8 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://surfsplatting.github.io/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到官方实现。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/hbb1/2d-gaussian-splatting",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "README",
+          "summary": "核对代码、下载说明及查询当日的 GitHub 星标数。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/hbb1/2d-gaussian-splatting/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "License",
+          "summary": "仅限非商业研究与评估。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "代码许可"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/hbb1/2d-gaussian-splatting",
+          "url_status": "verified",
+          "stars": 3377,
+          "checked_at": "2026-12-29",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "未确认",
+          "license": "仅限非商业研究与评估",
+          "license_url": "https://raw.githubusercontent.com/hbb1/2d-gaussian-splatting/main/LICENSE.md"
+        },
+        "summary": "单张 RTX 3090 重建一个 DTU 场景平均用时 18.8 分钟。按 15 个场景各运行一次估算，约需 4.7 卡时。",
+        "training": [
+          {
+            "name": "DTU · 每场景三万步",
+            "hardware": "RTX 3090",
+            "gpus": 1,
+            "minutes": 18.8,
+            "runs": 15,
+            "basis": "论文第 6.1 节、表 3 实测重建时间，未单列推理耗时"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "DTU",
+            "used": "使用 15 个场景，每个场景 49 或 69 张图像，训练分辨率 800 × 600",
+            "download": "预处理包 3.5 GB，另需真值点云",
+            "storage": "三万步模型平均占用 52 MB 磁盘空间",
+            "basis": "论文第 6.2 节、表 3 与官方仓库"
+          }
+        ]
+      }
     },
     {
       "id": "method-79",
@@ -64098,19 +64397,21 @@
       "source": "method-1",
       "target": "method-78",
       "type": "extension",
-      "description": "几何替代表示",
-      "basis": "沿用原页的技术关系记录，尚未逐条重新核对原论文。",
-      "claim_basis": "inference",
+      "description": "从三维体高斯到二维表面",
+      "basis": "2DGS 沿用 3DGS 的渲染框架，将体高斯改为二维圆盘，增加深度、深度畸变和法线输出。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2403.17888",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-7",
-          "summary": "沿用原页的技术关系记录，尚未逐条重新核对原论文。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2403.17888v1#S6.SS1",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4、§6.1",
+          "summary": "2DGS 沿用 3DGS 的渲染框架，将体高斯改为二维圆盘，增加深度、深度畸变和法线输出。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -76388,7 +76689,26 @@
       "url": "https://doi.org/10.1109/TRO.2026.3666139"
     }
   ],
-  "research_tracks": [],
+  "research_tracks": [
+    {
+      "id": "trace-method-78",
+      "name": "2DGS 回溯",
+      "definition": "从 3DGS 到 2DGS，再看可变形径向核如何借鉴平面表示。SuGaR 和 3D Convex Splatting 供并列比较。箭头只表示有原文支持的技术联系。",
+      "target_method_id": "method-78",
+      "method_ids": [
+        "method-1",
+        "method-65",
+        "method-66",
+        "method-75",
+        "method-78"
+      ],
+      "global_edge_ids": [
+        "edge-7",
+        "edge-source-review-1-66",
+        "edge-source-review-78-66"
+      ]
+    }
+  ],
   "metadata": {
     "schema_version": "1.0",
     "domain": "3D Gaussian Splatting",
@@ -77015,6 +77335,32 @@
             ]
           }
         ]
+      },
+      {
+        "date": "2026-12-29",
+        "action": "review_2dgs_trace",
+        "previous_edge": {
+          "id": "edge-7",
+          "source": "method-1",
+          "target": "method-78",
+          "type": "extension",
+          "description": "几何替代表示",
+          "basis": "沿用原页的技术关系记录，尚未逐条重新核对原论文。",
+          "claim_basis": "inference",
+          "confidence": null,
+          "verification": "pending",
+          "evidence": [
+            {
+              "source_id": "3dgs-method-catalog",
+              "url": "https://arxiv.org/abs/2403.17888",
+              "source_type": "legacy",
+              "access_level": "legacy_import",
+              "locator": "edge-7",
+              "summary": "沿用原页的技术关系记录，尚未逐条重新核对原论文。"
+            }
+          ]
+        },
+        "scope": "仅复核 2DGS 专题及 3DGS、2DGS 的复现条件。未更新全库检索截止日。"
       }
     ]
   }

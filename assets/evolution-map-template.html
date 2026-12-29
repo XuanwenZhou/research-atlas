@@ -369,11 +369,11 @@ a,button,input,select{-webkit-tap-highlight-color:transparent}
 /* Graph View */
 .graph-toolbar{flex-wrap:wrap;gap:10px}
 .segmented{
-  display:flex;padding:2px;background:var(--soft);border:1px solid var(--line);
+  display:flex;flex-wrap:wrap;max-width:100%;padding:2px;background:var(--soft);border:1px solid var(--line);
   border-radius:var(--radius-md);align-self:end;gap:2px;flex-shrink:0;
 }
 .segmented button{
-  background:transparent;border:0;border-radius:var(--radius-sm);font-size:12px;font-weight:550;
+  white-space:normal;overflow-wrap:anywhere;max-width:100%;background:transparent;border:0;border-radius:var(--radius-sm);font-size:12px;font-weight:550;
   padding:7px 11px;color:var(--muted);
 }
 .segmented button.active{background:var(--accent);color:var(--accent-ink);font-weight:650}
@@ -703,6 +703,28 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   .graph-viewport{height:auto;max-height:none;overflow:visible}.chart-panel{overflow:visible;box-shadow:none}
   .graph-viewport svg{width:100%!important;height:auto!important}
 }
+/* Shared paper card in the catalog and graph. */
+.card-controls,.card-actions,.repo-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.card-controls{margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.card-controls button,.card-actions button{padding:5px 9px;font-size:12px}
+.card-controls button[aria-pressed=true],.card-actions [data-done]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card-controls [data-picker]{margin-left:auto}
+.card-options{border:1px solid var(--line);background:var(--panel-alt);border-radius:4px;padding:12px;margin-bottom:16px;font-size:12px}
+.card-actions{justify-content:space-between}
+.card-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px;margin:10px 0}
+.card-checks label{display:flex;align-items:center;gap:6px;min-height:27px;cursor:pointer}
+.card-checks input{accent-color:var(--accent);margin:0}
+.card-empty,.resource small,.repo-line small{font-size:12px;color:var(--muted)}
+.method-detail{min-width:0;overflow-wrap:anywhere}
+.milestone-note,.estimate output{display:block;padding:10px 12px;background:var(--tint);border-left:2px solid var(--accent);font-size:13px;line-height:1.65}
+.repo-line b{font-variant-numeric:tabular-nums;color:var(--ink);margin:0 5px}
+.resource,.model-row{font-size:13px;line-height:1.7;margin:10px 0}
+.amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0}
+.amounts label{font-size:11.5px;color:var(--muted);line-height:1.6}
+.amounts input{display:block;background:var(--panel);border:1px solid var(--line-strong);border-radius:4px;width:100%;min-width:0;padding:6px 8px;font-size:13px;color:var(--ink)}
+.estimate output{font-variant-numeric:tabular-nums}
+.graph-node.trace-target .node-bg{stroke:var(--accent);stroke-width:2.8;fill:var(--tint)}
+.graph-node.trace-target.dim{opacity:.82}
 </style>
 </head>
 <body>
@@ -751,7 +773,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       </label>
       <label><span>时间</span><select id="method-year"><option value="">全部年份</option></select></label>
       <label><span>排序</span><select id="method-sort"><option value="direction">按技术方向</option><option value="newest">按时间从新到旧</option><option value="name">按名称</option></select></label>
-      <label><span>导出格式</span><select id="method-export-format"><option value="json">JSON 数据</option><option value="csv">文献 CSV</option><option value="bib">BibTeX</option></select></label>
+      <label><span>导出格式</span><select id="method-export-format"><option value="json">当前 JSON</option><option value="project">完整项目 JSON</option><option value="csv">文献 CSV</option><option value="bib">BibTeX</option></select></label>
       <button id="method-reset" type="button">重置筛选</button>
       <button id="export-methods" type="button" class="btn-primary">导出当前合集</button>
     </div>
@@ -884,7 +906,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         papers: ps,
         date: dates[0] || '时间待核',
         group: m.primary_group,
-        url: p.url || null,
+        url: p.url || (p.doi ? 'https://doi.org/' + p.doi : p.arxiv_id ? 'https://arxiv.org/abs/' + p.arxiv_id : null),
         tech: m.mechanism,
         limit: m.limitations,
         references: m.provenance || [],
@@ -984,10 +1006,26 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   function setTrack(id){
     const t = D.tracks.find(t => t.id === id) || D.tracks[0] || {id:'',name:'',groups:[],assignments:[],edges:[],method_ids:[]};
     D.research = {...t,title:t.name,lanes:t.groups||[],sections:t.sections||[],assignments:t.assignments||[],edges:t.edges||[],dateAudits:t.date_audits||[],update:t.update||{},evidence:t.evidence||[]};
+
+    const ids = new Set(t.method_ids || D.research.assignments.map(p => p.method));
+    // A paper trace can reuse the main taxonomy without copying groups into JSON.
+    if(!D.research.lanes.length){
+      D.research.assignments = D.methods.filter(m => ids.has(m.id)).map(m =>
+        ({method:m.id,primary:m.group,memberships:m.group_ids}));
+      const lanes = new Set(D.research.assignments.flatMap(p => p.memberships));
+      D.research.lanes = D.groups.filter(g => lanes.has(g.id));
+    }
     researchLanes = new Map(D.research.lanes.map(l => [l.id, l]));
     researchPlacements = new Map(D.research.assignments.map(p => [p.method, p]));
-    const ids = new Set(t.method_ids);
-    researchEdges = [...D.edges.filter(e => ids.has(e.source) && ids.has(e.target) && (!t.global_edge_ids || t.global_edge_ids.includes(e.id))), ...D.research.edges];
+    const selected = t.global_edge_ids && new Set(t.global_edge_ids);
+    researchEdges = [...D.edges.filter(e => !selected || selected.has(e.id)), ...D.research.edges]
+      .filter(e => ids.has(e.source) && ids.has(e.target));
+    if(t.target_method_id){
+      researchEdges = researchEdges.filter(e => e.type !== 'theme' && e.verification === 'verified' &&
+        e.claim_basis === 'fact' && e.evidence?.some(x => x.source_type === 'primary_paper' &&
+          x.access_level === 'full_text' && x.locator && (x.url || x.source_id) &&
+          x.checked_at && (x.summary || x.quote)));
+    }
   }
   setTrack();
 
@@ -1106,7 +1144,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         <div class="card-bottom">
           ${link(m.url, '论文 / 来源')}
           <button type="button" data-locate="${E(m.id)}">图中定位 →</button>
-          ${m.featured ? '<span class="featured-tag">代表方法</span>' : ''}
+          ${badge(m) || m.featured ? `<span class="featured-tag">${badge(m) || '代表方法'}</span>` : ''}
         </div>
       </article>`;
     }).join('');
@@ -1141,19 +1179,18 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const seen = new Set();
     return (items || []).map(r => {
       const u = safeURL(r.url);
-      const loc = r.locator && !/^(edge-|method-)/.test(r.locator) ? r.locator : '';
+      const loc = r.locator && !/^(edge-|method-|paper-|arxiv|doi:)/i.test(r.locator) ? r.locator : '';
       const key = (u || r.source_id || '') + '|' + loc;
       if((!u && !loc) || seen.has(key)) return '';
       seen.add(key);
       const s = surveys.get(r.survey_id) || (u && D.surveys.find(s => safeURL(s.url) === u.split('#')[0]));
       const p = u ? resolvePaperByUrl(u) : null;
       const fallbackTitle = fallbackMethod && u && r.source_type === 'primary_paper' ? fallbackMethod.title : '';
-      const label = s?.title || p?.title || r.title || fallbackTitle || '参考文献';
+      const label = r.title || s?.title || p?.title || fallbackTitle || '参考文献';
       const head = u ? link(u, label) : `<span>${E(displayText(label))}</span>`;
       const locHtml = loc ? `<span class="ev-locator">原文位置：${E(displayText(loc))}</span>` : '';
       const quoteHtml = r.quote ? `<blockquote class="ev-quote">“${E(displayText(r.quote))}”</blockquote>` : '';
-      const dateHtml = r.checked_at ? `<span class="ev-date">核验日期：${E(r.checked_at)}</span>` : '';
-      return `<li>${head}${locHtml}${quoteHtml}${dateHtml}</li>`;
+      return `<li>${head}${locHtml}${quoteHtml}</li>`;
     }).filter(Boolean).join('');
   }
 
@@ -1169,24 +1206,215 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     return `<div class="relation-item"><div class="relation-heading"><i class="line ${e.type}"></i><span>${types[e.type]} · ${e.type === 'theme' ? '同向关联' : incoming ? '来自' : '关联到'}</span></div><button type="button" data-focus="${E(other.id)}">${E(displayText(other.name))}</button>${(e.label && e.label !== types[e.type]) ? `<p>${E(displayText(e.label))}</p>` : ''}</div>`;
   }
 
+
+  const columnsForCard = {
+    problem:'研究问题', mechanism:'核心机制', contributions:'创新贡献', limitations:'方法局限',
+    code:'代码与权重', summary:'复现概览', training:'训练成本', inference:'推理成本',
+    datasets:'数据规模', calls:'调用费用', value:'方法价值', scenarios:'适用场景',
+    modules:'涉及模块', info:'论文信息', taxonomy:'分类依据', relations:'演进关系', sources:'参考来源'
+  };
+  const presets = {
+    read:['problem','mechanism','code','summary'],
+    run:['code','summary','training','inference','datasets','calls'],
+    all:Object.keys(columnsForCard)
+  };
+  const cardKey = 'research-atlas-card-fields';
+  let chosen = new Set(presets.read);
+  try{
+    const saved = JSON.parse(localStorage.getItem(cardKey));
+    if(Array.isArray(saved)) chosen = new Set(saved.filter(k => presets.all.includes(k)));
+  }catch{}
+
+  function controls(){
+    return `<div class="card-controls" role="group" aria-label="阅读模式">
+      <button data-mode="read">速读</button><button data-mode="run">复现</button><button data-mode="all">全部</button>
+      <button data-picker aria-expanded="false">显示内容 ▾</button>
+    </div>
+    <div class="card-options" hidden>
+      <div class="card-actions"><strong>显示栏目</strong><button data-all>全选</button></div>
+      <div class="card-checks">${presets.all.map(k => `<label><input type="checkbox" data-column="${k}">${columnsForCard[k]}</label>`).join('')}</div>
+      <div class="card-actions"><button data-reset>恢复默认</button><button data-done>完成</button></div>
+    </div>`;
+  }
+  function syncCards(){
+    $$('.method-detail').forEach(card => {
+      card.querySelectorAll('[data-mode]').forEach(button => {
+        const options = presets[button.dataset.mode];
+        button.setAttribute('aria-pressed', String(options.length === chosen.size && options.every(k => chosen.has(k))));
+      });
+      card.querySelectorAll('[data-column]').forEach(box => box.checked = chosen.has(box.dataset.column));
+      card.querySelectorAll('[data-section]').forEach(part => part.hidden = !chosen.has(part.dataset.section));
+      card.querySelector('[data-all]').textContent = chosen.size === presets.all.length ? '清空' : '全选';
+      card.querySelector('.card-empty').hidden = !!card.querySelector('[data-section]:not([hidden])');
+    });
+  }
+  function chooseFields(fields){
+    chosen = new Set(fields);
+    try{localStorage.setItem(cardKey, JSON.stringify([...chosen]));}catch{}
+    syncCards();
+  }
+  function togglePicker(card, show, focus=false){
+    const menu = card.querySelector('.card-options'), trigger = card.querySelector('[data-picker]');
+    menu.hidden = !show;
+    trigger.setAttribute('aria-expanded', String(show));
+    if(focus) (show ? menu.querySelector('input') : trigger).focus();
+  }
+  document.addEventListener('change', e => {
+    const box = e.target.closest('[data-column]');
+    if(!box) return;
+    if(box.checked) chosen.add(box.dataset.column);
+    else chosen.delete(box.dataset.column);
+    chooseFields(chosen);
+  });
+  document.addEventListener('click', e => {
+    const card = e.target.closest('.method-detail');
+    if(!e.target.closest('.card-options,[data-picker]')){
+      $$('.card-options:not([hidden])').forEach(menu => togglePicker(menu.closest('.method-detail'), false));
+    }
+    const b = e.target.closest('button');
+    if(!b || !card) return;
+    if(b.dataset.mode) chooseFields(presets[b.dataset.mode]);
+    if(b.matches('[data-picker]')) togglePicker(card, card.querySelector('.card-options').hidden, true);
+    if(b.matches('[data-all]')) chooseFields(chosen.size === presets.all.length ? [] : presets.all);
+    if(b.matches('[data-reset]')) chooseFields(presets.read);
+    if(b.matches('[data-done]')) togglePicker(card, false, true);
+  });
+  document.addEventListener('keydown', e => {
+    const card = e.target.closest('.method-detail');
+    if(e.key === 'Escape' && card && !card.querySelector('.card-options').hidden){
+      e.preventDefault();
+      togglePicker(card, false, true);
+    }
+  });
+
+  const fmt = n => n.toLocaleString('zh-CN', {maximumFractionDigits:4});
+  const usd = n => n > 0 && n < .000001 ? '< $0.000001' :
+    '$' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:6});
+  const metric = (key, title, value, min=0, step=1, optional=false) =>
+    `<label>${title}<input type="number" min="${min}" step="${step}" ${optional ? '' : 'required'}
+      data-amount="${key}" value="${E(value)}" placeholder="未填"></label>`;
+  function calculate(panel){
+    const result = panel.querySelector('output');
+    const value = (key, row=panel) => {
+      const input = row.querySelector(`[data-amount="${key}"]`);
+      return input.value === '' ? null : input.valueAsNumber;
+    };
+    if(panel.querySelector(':invalid')){
+      result.textContent = '请检查用量与单价，次数须为整数。';
+      return;
+    }
+    if(panel.dataset.hours){
+      const single = Number(panel.dataset.hours), hours = single * value('runs'), rent = value('rent');
+      result.textContent = Number.isFinite(hours * (rent ?? 1))
+        ? `估算每次 ${fmt(single)} 卡时，合计 ${fmt(hours)} 卡时` +
+          (rent == null ? '。' : `，租金约 ${fmt(hours * rent)} 元。`)
+        : '数值过大，请核对。';
+      return;
+    }
+    let count = 0, input = 0, output = 0, fee = 0, priced = true;
+    panel.querySelectorAll('.model-row').forEach(row => {
+      const get = key => value(key, row);
+      const n = get('agents') * get('rounds') * get('calls') + get('retries');
+      const x = n * get('input'), y = n * get('output');
+      count += n; input += x; output += y;
+      if(get('inPrice') === null || get('outPrice') === null) priced = false;
+      else fee += (x * get('inPrice') + y * get('outPrice')) / 1e6;
+    });
+    const tasks = value('tasks'), tools = value('tools');
+    fee += tools ?? 0;
+    if(![count, input, output, fee].every(n => Number.isFinite(n * tasks))){
+      result.textContent = '数值过大，请核对。'; return;
+    }
+    result.textContent = `每任务 ${fmt(count)} 次调用，输入 ${fmt(input)}、输出 ${fmt(output)} Token。` +
+      `整组共 ${fmt(count* tasks)} 次，输入 ${fmt(input * tasks)}、输出 ${fmt(output * tasks)} Token。` +
+      (priced ? `估算每任务 ${usd(fee)}，整组 ${usd(fee * tasks)}${tools == null ? '（未含工具费）' : ''}。` : '');
+  }
+  document.addEventListener('input', e => {
+    if(e.target.matches('[data-amount]')) calculate(e.target.closest('.estimate'));
+  });
+  function computeRows(rows){
+    return (rows || []).map(row => {
+      const notes = [row.hardware, row.gpus && `${row.gpus} 张卡`, row.minutes && `每次 ${fmt(row.minutes)} 分钟`,
+        row.input, row.batch, row.memory, row.latency, row.throughput, row.note].filter(Boolean);
+      const hours = row.gpus && row.minutes && row.gpus * row.minutes / 60;
+      return `<div class="resource"><b>${E(row.name)}</b><p>${E(notes.join(' · '))}</p>
+        <small>${E(row.basis)}</small>${hours ? `<div class="estimate" data-hours="${hours}"><div class="amounts">
+          ${metric('runs','运行次数',row.runs ?? 1,1)}
+          ${metric('rent','租价（元/卡时）',row.gpu_hour_cny,0,'any',true)}
+        </div><output aria-live="polite"></output></div>` : ''}</div>`;
+    }).join('');
+  }
+  function tokenRows(calls){
+    if(!calls) return '';
+    return `<div class="estimate"><p>${E(calls.basis)}</p>
+      ${calls.models.map(m => `<div class="model-row"><b>${E(m.name)}</b><div class="amounts">
+        ${metric('agents','智能体数',m.agents ?? 1,1)}
+        ${metric('rounds','轮数',m.rounds ?? 1,1)}
+        ${metric('calls','每智能体每轮调用',m.calls_per_round ?? 1,1)}
+        ${metric('retries','每任务额外重试',m.retries ?? 0)}
+        ${metric('input','每次输入 Token',m.input_tokens)}
+        ${metric('output','每次输出 Token',m.output_tokens)}
+        ${metric('inPrice','输入 $/百万 Token',m.input_usd_per_million,0,'any',true)}
+        ${metric('outPrice','输出 $/百万 Token',m.output_usd_per_million,0,'any',true)}
+      </div></div>`).join('')}
+      <div class="amounts">${metric('tasks','任务数',calls.tasks,1)}
+        ${metric('tools','每任务工具费（$）',calls.tool_usd,0,'any',true)}</div>
+      <output aria-live="polite"></output></div>`;
+  }
+  function codeInfo(c){
+    if(!c) return '';
+    const label = {official:'官方仓库', third_party:'第三方复现', not_found:'未找到官方实现', unconfirmed:'官方实现未确认'}[c.status];
+    const details = [['训练',c.training],['推理',c.inference],['权重',c.weights]]
+      .filter(([,v]) => v).map(([k,v]) => `${k}${v}`).join(' · ');
+    return `<p class="repo-line">${link(c.url,label) || label}
+      ${c.stars != null ? `<b>★ ${fmt(c.stars)}</b><small>${E(c.checked_at)}</small>` : ''}</p>
+      ${details ? `<p>${E(details)}</p>` : ''}
+      ${c.license ? `<p>${link(c.license_url,c.license) || E(c.license)}</p>` : ''}`;
+  }
+  function cardSections(m, extra){
+    const r = m.reproduction || {};
+    const section = (k, body) => body && `<section class="detail-field"><h4>${columnsForCard[k]}</h4>${body}</section>`;
+    const parts = {
+      problem:norm(m.problem) !== norm(m.tech) && field('研究问题', m.problem),
+      mechanism:field('核心机制', m.tech),
+      contributions:field('创新贡献', m.contributions), limitations:field('方法局限', m.limit),
+      code:section('code',codeInfo(r.code)), summary:field('复现概览',r.summary),
+      training:section('training',computeRows(r.training)), inference:section('inference',computeRows(r.inference)),
+      datasets:section('datasets',(r.datasets || []).map(d =>
+        `<div class="resource"><b>${E(d.name)}</b><p>${E([d.total,d.used,d.download,d.storage,d.note].filter(Boolean).join(' · '))}</p><small>${E(d.basis)}</small></div>`).join('')),
+      calls:section('calls',tokenRows(r.calls)),
+      value:field('方法价值',m.value), scenarios:field('适用场景',m.scenarios),
+      modules:field('涉及模块',(m.modules || []).join(' · ')),
+      info:field('作者',(m.authors || []).join('、')) + paperInfo(m),
+      ...extra
+    };
+    return presets.all.filter(k => parts[k]).map(k => `<div data-section="${k}">${parts[k]}</div>`).join('') +
+      '<p class="card-empty" hidden>所选栏目暂无内容，可切换到“全部”。</p>';
+  }
+  function mountCard(root, id, dialog=false){
+    root.innerHTML = methodContent(id, dialog);
+    root.querySelectorAll('.estimate').forEach(calculate);
+    syncCards();
+  }
+  function badge(m){
+    if(m.milestone?.verification !== 'verified') return '';
+    return m.milestone.kind === 'breakthrough' ? '突破' : '开创';
+  }
+
   function paperInfo(m){
     return m.papers.map(p => {
-      const a = p.legacy?.dateAudit || {}, pub = p.legacy?.publication || {};
+      const pub = p.legacy?.publication || {};
       const published = /^(已发表|已录用|发表记录|会议记录)/.test(pub.status || '');
       const venue = p.venue || (published ? pub.label : '');
-      const doi = p.doi || [pub.source, a.source].map(u => {try{const v = new URL(u); return /^(dx\.)?doi\.org$/.test(v.hostname) ? decodeURIComponent(v.pathname.slice(1)) : '';}catch{return '';}}).find(Boolean);
       const status = {published:'已发表', accepted:'已录用', preprint:'预印本', submitted:'投稿中'}[p.publication_status];
       const rows = [
         p.first_public_date ? `<div><b>首次公开：</b>${E(p.first_public_date)}</div>` : '',
-        a.arxivFirst && a.arxivFirst !== p.first_public_date ? `<div><b>arXiv 首发：</b>${E(a.arxivFirst)}</div>` : '',
         p.publication_date ? `<div><b>正式发表：</b>${E(p.publication_date)}</div>` : '',
         venue ? `<div><b>发表 / 录用：</b>${E(displayText(venue))}</div>` : '',
         status ? `<div><b>发表状态：</b>${E(status)}</div>` : '',
-        doi ? `<div><b>DOI：</b>${link('https://doi.org/' + doi, doi)}</div>` : '',
-        p.arxiv_id ? `<div><b>arXiv：</b>${link('https://arxiv.org/abs/' + p.arxiv_id, p.arxiv_id)}</div>` : ''
       ].filter(Boolean);
-      const sources = [...new Set([a.source, pub.source].filter(u => safeURL(u)))];
-      return rows.length ? `<section class="detail-field date-evidence"><h4>论文信息</h4>${m.papers.length > 1 ? `<p><b>${E(displayText(p.title))}</b></p>` : ''}<div class="meta-grid">${rows.join('')}</div>${sources.length ? `<div class="detail-links">${sources.map((u, i) => link(u, sources.length === 1 ? '日期 / 发表来源' : i ? '发表来源' : '日期来源')).join('')}</div>` : ''}</section>` : '';
+      const title = m.papers.length > 1 ? `<p>${link(p.url,p.title) || E(displayText(p.title))}</p>` : '';
+      return rows.length || title ? `<section class="detail-field date-evidence"><h4>论文信息</h4>${title}<div class="meta-grid">${rows.join('')}</div></section>` : '';
     }).join('');
   }
 
@@ -1194,42 +1422,43 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const m = methods.get(id); if(!m) return '';
     const g = groups.get(m.group);
     const parentName = g?.parent_id ? groups.get(g.parent_id)?.name : '';
-    const edges = currentEdges().filter(e => e.source === id || e.target === id);
+    const edges = (dialog ? D.edges : currentEdges()).filter(e => e.source === id || e.target === id);
     const p = researchPlacements.get(id);
     const relations = [
       ['前驱方法', edges.filter(e => e.type !== 'theme' && e.target === id)],
       ['后续方法', edges.filter(e => e.type !== 'theme' && e.source === id)],
       ['同方向方法', edges.filter(e => e.type === 'theme')]
     ];
-    const showProblem = m.problem && (!m.tech || norm(m.problem) !== norm(m.tech));
     const clsBasis = m.classification_basis === '沿用既有方法合集的技术分类，具体归属待原文复核。' ? '' : m.classification_basis;
+
+    const sourceItems = [...(m.evidence || []), ...(badge(m) ? m.milestone.evidence || [] : [])]
+      .filter(item => item.source_type !== 'legacy' && item.url);
+    const sources = evidenceLinks(sourceItems, m);
+    const mark = badge(m);
+    const label = mark || (m.featured ? '代表方法' : '');
+    const track = D.tracks.find(t => t.target_method_id === id && (dialog || state.scope !== 'research' || t.id !== D.research.id));
     return `<div class="method-detail">
+      ${controls()}
       <div class="kicker-row">
         <span class="kicker">${E(displayText((parentName ? parentName + ' / ' : '') + (g?.name || m.group)))}</span>
-        ${m.featured ? '<span class="status-chip ok">代表方法</span>' : ''}
+        ${label ? `<span class="status-chip ok">${label}</span>` : ''}
       </div>
       <${dialog ? 'h2 id="dialog-title"' : 'h3'}>${E(displayText(m.name))}</${dialog ? 'h2' : 'h3'}>
-      <p class="paper-title">${E(displayText(m.title))}</p>
-      ${field('作者', (m.authors || []).join('；'))}
-      <div class="detail-links">${link(m.url, '论文 / 来源')}<button type="button" data-locate="${E(id)}">在演进图中定位</button></div>
-      ${paperInfo(m)}
-      ${showProblem ? field('研究问题', m.problem) : ''}
-      ${field('核心机制', m.tech)}
-      ${field('创新贡献', m.contributions)}
-      ${field('方法价值', m.value)}
-      ${field('适用场景', m.scenarios)}
-      ${field('方法局限', m.limit)}
-      ${field('涉及模块', (m.modules || []).join(' · '))}
-      ${field('分类依据', clsBasis)}
-      ${field('代表性依据', m.featured_reason)}
-      ${state.scope === 'research' && p ? field('专题归属', p.memberships.map(x => researchLanes.get(x)?.name || x).join(' / ') + (p.reason ? '；' + p.reason : '')) : ''}
-      ${surveySources(m)}
-      ${relations.filter(x => x[1].length).map(([name, es]) => `<section class="detail-field"><h4>${name} · ${es.length}</h4><div class="relation-list">${es.map(e => relationItem(e, id)).join('')}</div></section>`).join('')}
-      ${!edges.length ? field('演进关系', '当前未整理该方法的具体关联。') : ''}
+      <p class="paper-title">${link(m.url,m.title) || E(displayText(m.title))}</p>
+      ${mark ? `<p class="milestone-note"><b>${E(m.milestone.scope)}</b> · ${E(m.milestone.reason)}</p>` : ''}
+      <div class="detail-links"><button type="button" data-locate="${E(id)}">在演进图中定位</button>
+        ${track ? `<button type="button" data-trace="${E(track.id)}">论文回溯</button>` : ''}</div>
+      ${cardSections(m,{
+        taxonomy:field('分类依据',clsBasis) + field('代表性依据',m.featured_reason) +
+          (!dialog && state.scope === 'research' && p ? field('专题归属',p.memberships.map(x => researchLanes.get(x)?.name).filter(Boolean).join(' / ')) : ''),
+        sources:surveySources(m) + (sources ? `<section class="detail-field"><h4>原文与实现</h4><ul class="source-list">${sources}</ul></section>` : ''),
+        relations:relations.filter(x => x[1].length).map(([name, es]) => `<section class="detail-field"><h4>${name} · ${es.length}</h4><div class="relation-list">${es.map(e => relationItem(e,id)).join('')}</div></section>`).join('')
+      })}
     </div>`;
   }
 
-  function openMethod(id){$('#dialog-content').innerHTML = methodContent(id, true); $('#method-dialog').showModal(); $('#close-dialog').focus();}
+  $('#method-dialog').addEventListener('close', () => {if(!$('#method-dialog').open) $('#dialog-content').replaceChildren();});
+  function openMethod(id){mountCard($('#dialog-content'),id,true); $('#method-dialog').scrollTop = 0; $('#method-dialog').showModal(); $('#close-dialog').focus();}
   $('#close-dialog').addEventListener('click', () => $('#method-dialog').close());
   $('#method-dialog').addEventListener('click', e => {
     if(e.target === $('#method-dialog')){
@@ -1333,6 +1562,15 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   function edgePath(a, b, railIdx=0){
     const ay = a.y + nodeH / 2, by = b.y + nodeH / 2;
+    if(a.group !== b.group && state.scope === 'research' && D.research.target_method_id){
+      // Approach through the gap beside the target so parallel methods stay clear.
+      const down = b.y > a.y, sx = a.x + nodeW / 2, tx = b.x + nodeW / 2;
+      const sy = down ? a.y + nodeH : a.y, ty = down ? b.y : b.y + nodeH;
+      const gap = sy + (down ? 8 : -8);
+      if(Math.abs(ty - sy) <= 100) return `M ${sx} ${sy} V ${gap} H ${tx} V ${ty}`;
+      const approach = b.firstInColumn ? 20 : 6;
+      return `M ${sx} ${sy} V ${gap} H ${b.x - approach} V ${by} H ${b.x}`;
+    }
     if(a.group !== b.group){
       const rail = left - 12 - (railIdx % 7) * 5;
       const sx = a.x + nodeW / 2, sy = a.y + nodeH + 8;
@@ -1403,7 +1641,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         <rect x="0" y="${y}" width="3.5" height="${height}" fill="${laneColor}" opacity="0.88"/>
         <line class="lane-line" x1="0" y1="${y}" x2="${graphWidth}" y2="${y}"/>
         ${parentName ? `<text class="lane-parent-kicker" x="18" y="${y + 22}">${E(displayText(parentName))}</text>` : ''}
-        ${labelLines((isResearch && g.code ? g.code + ' · ' : '') + g.name, 18, y + (parentName ? 41 : 32), 'lane-title', 18, 17)}
+        ${labelLines((isResearch && !D.research.target_method_id && g.code ? g.code + ' · ' : '') + g.name, 18, y + (parentName ? 41 : 32), 'lane-title', 18, 17)}
         ${labelLines(g.desc, 18, y + (parentName ? 80 : 72), 'lane-description', 19, 15)}
         <text class="lane-count" x="18" y="${y + height - 14}">${E(countText)}</text>
       </g>`);
@@ -1412,7 +1650,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         list.forEach((m, j) => positions.set(m.id, {
           x: x + 14 + (j % activeColumns[i].cols) * 188,
           y: y + 16 + Math.floor(j / activeColumns[i].cols) * stepY,
-          group: g.id, color: laneColor
+          group: g.id, color: laneColor, firstInColumn: j % activeColumns[i].cols === 0
         }));
         x += activeColumns[i].width;
       });
@@ -1441,8 +1679,10 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
     const nodes = graphMethods.map(m => {
       const p = positions.get(m.id), placement = researchPlacements.get(m.id);
-      const role = isResearch ? (p.group !== placement.primary ? '交叉关联' : placement.role) : m.featured ? '代表' : '';
-      return `<g class="graph-node" data-node="${E(m.id)}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${E(displayText(m.name) + '，' + displayDate(m) + '，' + role + '，查看方法详情')}">
+      const isTarget = isResearch && m.id === D.research.target_method_id;
+      const role = badge(m) || (isResearch && !D.research.target_method_id
+        ? (p.group !== placement.primary ? '交叉关联' : placement.role || '') : m.featured ? '代表' : '');
+      return `<g class="graph-node${isTarget ? ' trace-target' : ''}" data-node="${E(m.id)}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${E(displayText(m.name) + '，' + displayDate(m) + '，' + role + '，查看方法详情')}">
         <title>${E(displayText(m.name))} · ${E(displayDate(m))}\n${E(displayText(m.tech))}</title>
         <rect class="node-bg" width="${nodeW}" height="${nodeH}" rx="4"/>
         <rect class="node-stripe" x="0.5" y="0.5" width="3.5" height="${nodeH - 1}" rx="1" fill="${p.color}"/>
@@ -1454,7 +1694,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     $('#evolution-svg').classList.toggle('dense-graph', graphEdges.length > 60);
     $('#evolution-svg').innerHTML = `${definitions}<rect class="graph-canvas-bg" x="0" y="0" width="${graphWidth}" height="${graphHeight}"/>${laneMarkup.join('')}${colStripes.join('')}<rect class="axis-bg" x="0" y="0" width="${graphWidth}" height="70"/><line class="axis-border" x1="0" y1="70" x2="${graphWidth}" y2="70"/><text class="axis-label" x="18" y="29">技术路线 / TIME</text><text class="axis-sub" x="18" y="49">时间位置不等同于继承</text>${axes.join('')}<g id="graph-edges">${paths}</g><g id="graph-nodes">${nodes}</g>`;
     $('#evolution-svg').setAttribute('viewBox', `0 0 ${graphWidth} ${graphHeight}`);
-    if(resetScroll && ($('#graph-direction').value || $('#graph-search').value)){
+    if(resetScroll && ($('#graph-direction').value || $('#graph-search').value || (isResearch && D.research.target_method_id))){
       state.zoom = Math.max(.7, Math.min(1, ($('#graph-viewport').clientWidth - 16) / graphWidth));
     }
     applyZoom();
@@ -1466,12 +1706,14 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }
 
   function highlightSelection(){
-    const hasFocus = !!(state.selected || state.selectedEdge);
+    const overview = state.scope === 'research' && D.research.target_method_id &&
+      state.selected === D.research.target_method_id && !$('#neighbor-only').checked;
+    const hasFocus = !overview && !!(state.selected || state.selectedEdge);
     const neighbors = new Set(state.selected ? [state.selected] : []), activeEdges = new Set();
     if(state.selected){
       const tracing = $('#neighbor-only').checked && $('#graph-context').value !== 'direct';
-      if(tracing) graphMethods.forEach(m => neighbors.add(m.id));
-      graphEdges.filter(e => tracing || e.source === state.selected || e.target === state.selected).forEach(e => {
+      if(tracing || overview) graphMethods.forEach(m => neighbors.add(m.id));
+      graphEdges.filter(e => tracing || overview || e.source === state.selected || e.target === state.selected).forEach(e => {
         neighbors.add(e.source); neighbors.add(e.target); activeEdges.add(e.id);
       });
     } else if(state.selectedEdge){
@@ -1481,7 +1723,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     $$('.graph-node').forEach(n => {
       const id = n.dataset.node;
       n.classList.toggle('selected', id === state.selected);
-      n.classList.toggle('related', id !== state.selected && neighbors.has(id));
+      n.classList.toggle('related', !overview && id !== state.selected && neighbors.has(id));
       n.classList.toggle('dim', hasFocus && !neighbors.has(id));
     });
     const edgeLayer = $('#graph-edges');
@@ -1500,12 +1742,13 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     state.selected = id; state.selectedEdge = null;
     $('#neighbor-only').disabled = false; $('#graph-context').disabled = false;
     $('#graph-detail-body').className = '';
-    $('#graph-detail-body').innerHTML = methodContent(id);
+    mountCard($('#graph-detail-body'),id); $('#graph-detail').scrollTop = 0;
     $('#clear-selection').hidden = false;
     highlightSelection();
   }
 
   function locateMethod(id){
+    clearTimeout(graphTimer);
     $('#graph-search').value = ''; $('#graph-direction').value = '';
     $('#graph-year-from').value = ''; $('#graph-year-to').value = '';
     $('#graph-context').value = 'direct'; state.period = 'all'; $('#neighbor-only').checked = false;
@@ -1553,6 +1796,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const [vText, vTone] = verifyLabels[e.verification] || ['待核', 'warn'];
     const claimChip = e.claim_basis === 'inference' ? '<span class="status-chip warn">关系推断</span>' : '<span class="status-chip ok">事实依据</span>';
     $('#graph-detail-body').className = '';
+    $('#graph-detail').scrollTop = 0;
     $('#graph-detail-body').innerHTML = `<div class="edge-detail">
       <div class="kicker-row">
         <span class="kicker ${e.type}">${types[e.type]}</span>
@@ -1578,12 +1822,22 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active));
     });
   }
-  $$('[data-scope]').forEach(b => b.addEventListener('click', () => {
-    state.scope = b.dataset.scope; if(b.dataset.track) setTrack(b.dataset.track);
-    state.period = 'all'; $('#neighbor-only').checked = false;
-    directionOptions(); scopeButtons(); renderGraph();
-    if(state.selected) selectMethod(state.selected);
-  }));
+
+  function openScope(id){
+    clearTimeout(graphTimer);
+    state.scope = id ? 'research' : 'all';
+    if(id) setTrack(id);
+    showView('evolution');
+    resetGraph(true);
+    if(id && D.research.target_method_id) locateMethod(D.research.target_method_id);
+  }
+  $$('[data-scope]').forEach(b => b.addEventListener('click', () => openScope(b.dataset.track)));
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-trace]');
+    if(!button) return;
+    if($('#method-dialog').open) $('#method-dialog').close();
+    openScope(button.dataset.trace);
+  });
   $('#graph-search').addEventListener('input', () => {
     clearTimeout(graphTimer);
     graphTimer = setTimeout(() => {
@@ -1605,16 +1859,17 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }));
   $('#graph-context').addEventListener('change', () => {if(state.selected){$('#neighbor-only').checked = true; renderGraph();}});
 
-  function resetGraph(){
-    if(state.scope !== 'research') state.scope = 'all';
+  function resetGraph(keepScope=false){
+    clearTimeout(graphTimer);
+    if(!keepScope) state.scope = 'all';
     state.zoom = 1;
     $('#graph-search').value = ''; $('#graph-direction').value = '';
     $('#graph-year-from').value = ''; $('#graph-year-to').value = '';
     $('#graph-relations').value = 'all'; state.period = 'all';
     directionOptions(); scopeButtons(); clearSelection(false); renderGraph();
   }
-  $('#graph-reset').addEventListener('click', resetGraph);
-  $('#graph-empty-reset').addEventListener('click', resetGraph);
+  $('#graph-reset').addEventListener('click', () => resetGraph());
+  $('#graph-empty-reset').addEventListener('click', () => resetGraph());
 
   function applyZoom(){
     $('#evolution-svg').style.width = graphWidth * state.zoom + 'px';
@@ -1696,6 +1951,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   });
 
   function currentSubset(){
+    if(collection.length === D.methods.length) return D.canonical;
     const ids = new Set(collection.map(m => m.id)), ms = D.canonical.methods.filter(m => ids.has(m.id)), pids = new Set(ms.flatMap(m => m.paper_ids));
     return {...D.canonical, papers:D.canonical.papers.filter(p => pids.has(p.id)), methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
   }
@@ -1715,9 +1971,14 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       return '@misc{' + p.id + ',\n' + Object.entries(fields).filter(([, v]) => v).map(([k, v]) => '  ' + k + ' = {' + (k === 'title' ? '{' + escape(v) + '}' : escape(v)) + '}').join(',\n') + '\n}';
     }).join('\n\n') + '\n';
   }
+  $('#method-export-format').addEventListener('change', e => {
+    $('#export-methods').textContent = e.target.value === 'project' ? '导出完整项目' : '导出当前合集';
+  });
   $('#export-methods').addEventListener('click', () => {
-    const data = currentSubset(), format = $('#method-export-format').value;
-    if(format === 'csv') download(bibliographyCSV(data.papers), '当前文献.csv', 'text/csv;charset=utf-8');
+    const format = $('#method-export-format').value;
+    const data = format === 'project' ? D.canonical : currentSubset();
+    if(format === 'project') download(JSON.stringify(data,null,2), 'project-data.json', 'application/json;charset=utf-8');
+    else if(format === 'csv') download(bibliographyCSV(data.papers), '当前文献.csv', 'text/csv;charset=utf-8');
     else if(format === 'bib') download(bibliographyBib(data.papers), '当前文献.bib', 'application/x-bibtex;charset=utf-8');
     else download(JSON.stringify(data, null, 2), '当前方法合集.json', 'application/json;charset=utf-8');
   });
@@ -1754,7 +2015,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   directionButtons();
   filterCollection();
   if(location.hash === '#research' && D.tracks.length){
-    state.scope = 'research'; directionOptions(); scopeButtons(); showView('evolution'); renderGraph();
+    openScope(D.tracks[0].id);
   }
   window.__RESEARCH_MAP__ = {
     methodCount: D.methods.length,
