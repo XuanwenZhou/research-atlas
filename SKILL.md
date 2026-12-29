@@ -18,7 +18,7 @@ description: 仅在用户显式调用时使用。从领域、综述或单篇论�
 1. **建立候选集**。按[工作流](references/research-workflow.md)和[检索策略](references/literature-search-strategy.md)，分支检索官方会刊目录、前向引用和主题词。默认覆盖当前年和此前两个自然年，并向前追查基础工作。大批量查询优先用脚本分页、去重、保存候选。不同方向可并行阅读，合并前统一核对。
 2. **筛选论文**。按[数据契约](references/paper-extraction-schema.md)合并同一工作的预印本和正式版本，保留综述来源、原文位置和首次公开日期。题名命中仅作候选。以论文相对前作的具体技术差异决定是否新建方法节点。独立复现、反例和失效条件补入已有方法的证据。会刊、引用量只影响阅读顺序。
 3. **提取方法**。按[证据标准](references/evidence-and-verification.md)分别写研究问题、机制、贡献和局限。逐项核对读过的段落、表格或附录。只读到摘要时限于摘要明确内容，缺项留空。用简称或简洁术语命名节点，完整标题留在论文中。
-4. **判断演进关系**。按[分类指南](references/taxonomy-guidelines.md)归纳主分类与辅助归属。逐条核对[技术关系](references/relationship-classification.md)，区分事实与推断。逐分支回查早期文献、后续独立采用或复现实验，再按[标注规则](references/evidence-and-verification.md#开创与突破)判断开创与突破。逐个检查核验报告中缺少标注的分支，补查尚未评估的路线。争议和查不到先例的原因只记在报告中。
+4. **判断演进关系**。按[分类指南](references/taxonomy-guidelines.md)归纳主分类与辅助归属。逐条核对[技术关系](references/relationship-classification.md)，区分事实与推断。逐分支回查早期文献、后续独立采用或复现实验，再按[标注规则](references/evidence-and-verification.md#开创与突破)判断开创与突破。为每项已核标注写一句话，说明哪项设计开辟了什么路线，或哪项改进解决了什么瓶颈。逐个检查核验报告中缺少标注的分支，补查尚未评估的路线。争议和查不到先例的原因只记在报告中。
 5. **核对复现条件**。按[复现指南](references/reproduction.md)查官方代码、权重、许可、GitHub 星标和查询日期。在“复现”里明确标出未开源、限制用途或尚未核查。区分训练、推理、数据规模和模型调用，分别估算一次运行与整组实验。说明实测条件和估算依据。
 6. **检查覆盖**。查看核验报告的近年覆盖表，对遗漏的目录、未审候选和明显偏薄的活跃分支继续补检。单篇专题以目标问题的边界为准。记录可读范围、未覆盖部分和停止依据，避免为增加数量补入无关论文或推测关系。
 7. **构建并验收**。按[界面规范](references/html-output-specification.md)生成合集与全图，按[验收清单](references/quality-control.md)检查本地 HTML、数据及导出结果。交付完整 JSON、分类与关系、CSV、BibTeX、核验报告及待核项。分别说明脚本检查、浏览器测试和原文核验的范围。

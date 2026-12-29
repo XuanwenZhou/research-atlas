@@ -118,7 +118,7 @@ supports them. Check code, weights, compute, datasets, and model usage.
 
 Open the [standalone Scaffold-GS example](examples/scaffold-gs/README.md) to see how the anchor design led to work on compression and multiscale rendering. Opening or resetting the map returns to Scaffold-GS.
 
-You can also extract a focused view from an existing atlas. In the [3DGS example](examples/3dgs/README.md), search for `2DGS` and open 论文回溯. This focused view uses only verified technical links grounded in the original papers. Select 复现 to inspect repository links, license terms, dated GitHub stars, and resource estimates. Customize both the catalog and the graph with 显示内容.
+You can also extract a focused view from an existing atlas. In the [3DGS example](examples/3dgs/README.md), search for `2DGS` and open 论文回溯. This focused view uses only verified technical links grounded in the original papers. Open a paper marked 开创 or 突破 to see one sentence explaining the approach it introduced or the bottleneck it overcame. Select 复现 to inspect repository links, license terms, dated GitHub stars, and resource estimates. Customize both the catalog and the graph with 显示内容.
 
 <a name="workflow"></a>
 

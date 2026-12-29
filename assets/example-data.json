@@ -212,6 +212,7 @@
         "scope": "虚构领域",
         "verification": "verified",
         "reason": "示例方法引入统一表示，后续研究分别发展自适应表示和优化方法。",
+        "point": "在虚构示例中，用同一种表示描述整幅图像和局部区域，使两者可以共用同一套优化方法。",
         "evidence": [
           {
             "source_type": "primary_paper",
@@ -378,6 +379,7 @@
         "scope": "虚构分支",
         "verification": "verified",
         "reason": "模拟实验中，所需输入从十二张图像降到三张，复现实验得到相近的精度。",
+        "point": "在虚构的对照实验中，按视角差异挑选图像后，达到相近精度所需的输入从十二张减至三张。",
         "evidence": [
           {
             "source_type": "primary_paper",

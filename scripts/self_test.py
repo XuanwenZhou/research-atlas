@@ -175,6 +175,41 @@ class PipelineTests(unittest.TestCase):
             m.pop('milestone', None)
         self.assertFalse(self.codes())
 
+    def test_milestone_point_must_be_one_nonempty_line(self):
+        mark = self.data['methods'][0]['milestone']
+        for bad in (None, [], ' ', '两行\n说明', '一句。另一句。'):
+            with self.subTest(point=bad):
+                mark['point'] = bad
+                self.assertIn('milestone_point', self.codes())
+        mark['point'] = '模拟实验的平均误差从 7.64 降至 3.53。'
+        self.assertFalse(self.codes())
+
+    def test_legacy_milestone_retains_reason_and_evidence(self):
+        mark = self.data['methods'][0]['milestone']
+        del mark['point']
+        self.assertFalse(self.codes())
+        with tempfile.TemporaryDirectory() as folder:
+            build(self.data, Path(folder) / 'index.html')
+            saved = read_json(Path(folder) / 'project-data.json')
+            self.assertEqual(mark, saved['methods'][0]['milestone'])
+
+    def test_published_milestones_have_consistent_points(self):
+        points = {}
+        for example in ('3dgs', 'scaffold-gs'):
+            data = read_json(ROOT / 'examples' / example / 'project-data.json')
+            titles = {p['id']: p['title'] for p in data['papers']}
+            for method in data['methods']:
+                mark = method.get('milestone') or {}
+                if mark.get('verification') != 'verified':
+                    continue
+                title = titles[mark['paper_id']]
+                point = mark['point']
+                with self.subTest(example=example, title=title):
+                    self.assertEqual(point.count('。'), 1)
+                    self.assertTrue(point.endswith('。'))
+                    self.assertNotIn(point, (mark['reason'], method.get('mechanism')))
+                    self.assertEqual(points.setdefault(title, point), point)
+
     def test_mark_references_a_method_paper(self):
         self.data['methods'][0]['milestone']['paper_id'] = 'p-beta'
         self.assertIn('milestone', self.codes())

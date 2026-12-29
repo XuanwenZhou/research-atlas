@@ -38,7 +38,8 @@ metadata：schema_version="1.0"、domain、title、description、version、searc
 
 项目格式仍为 `1.0`。旧项目可省略以下全部字段。
 
-- `methods[].milestone` 每方法至多一项，填 `kind`（field、branch 或 breakthrough）、`scope`（具体范围）、`reason`（一句话）、`paper_id`（须属于该方法）、`verification` 和 `evidence[]`。只有 verified 显示。代表性 `featured` 独立保留。
+- `methods[].milestone` 每方法至多一项，填 `kind`（field、branch 或 breakthrough）、`scope`（具体范围）、`reason`（判断依据）、`paper_id`（须属于该方法）、`verification` 和 `evidence[]`。只有 verified 显示。代表性 `featured` 独立保留。
+- 新标注在 `milestone.point` 中用一句话说明[开创点或突破点](evidence-and-verification.md#开创与突破)。界面自动添加标签。旧记录省略此字段时显示原有的 `reason`，不自动推断新结论。
 - 标注证据沿用原字段，增加 `role`。开创需原文 origin、前作 prior_art 和独立采用 adoption。领域开创至少提供两条不同分支的独立采用文献。突破需可比实验 comparison 和独立验证 replication。前作可引用摘要，其余须有原始全文、定位、概述和核验日。程序能检查来源是否重复，团队独立性与实验可比性由研究者回查。
 - `methods[].reproduction` 保存代码、复现概览、训练、推理、数据规模和调用费用，详见[复现指南](reproduction.md)。来源类型可补 project、repository 和官方价目表。
 - `metadata.target_method_id` 指定独立图的目标方法。每个方法都应在 `evidence` 中提供原始论文的正文或摘要位置。全图限于已核事实技术边，可以保留没有连线的并行方法。

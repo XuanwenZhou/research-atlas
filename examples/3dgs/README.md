@@ -11,7 +11,16 @@
 
 ### 如何读标注
 
-截至 2026 年 12 月 29 日的局部复核，3DGS 标为领域开创，NeRF、iMAP、Scaffold-GS、PhysGaussian、SuGaR 和 2DGS 标为分支开创，NICE-SLAM 标为室内建图精度上的突破。每项判断只适用于卡片写明的范围。其余方法尚未全部审查。
+截至 2026 年 12 月 29 日的局部复核，3DGS 标为领域开创，NeRF、iMAP、Scaffold-GS、PhysGaussian、SuGaR 和 2DGS 标为分支开创，NICE-SLAM 标为室内建图精度上的突破。点击带标注的论文，标题下会用一句话说明开创点或突破点。其余方法尚未全部审查。
+
+<details>
+<summary>查看 NICE-SLAM 的突破点</summary>
+
+![在合集搜索 NICE-SLAM 并打开速读卡片](../../docs/images/nice-slam-card.png)
+
+降幅按[原文表 1](https://arxiv.org/pdf/2112.12130#page=6)的 7.64 和 3.53 计算。该实验中，地图表示占用的内存也从 1.04 MB 增至 12.02 MB。
+
+</details>
 
 “复现”中有 35 项官方仓库记录和 1 项第三方复现，另有 457 项待核查。核查范围包括代码许可和当日 GitHub 星标。原库的检索截止日保持不变。
 
@@ -21,7 +30,7 @@
 
 在合集搜索 `2DGS` 并打开卡片。选择“复现”，可核对官方代码、许可和 DTU 数据规模。按 15 个场景估算约需 4.7 卡时，填入租价即可试算费用。切换“显示内容”可单独选择栏目。
 
-点击“论文回溯”，图中突出显示 2DGS。沿箭头回到 3DGS 或追踪可变形径向核。SuGaR 和 3D Convex Splatting 供并列阅读。点击 3DGS 可查看“开创”的适用范围。
+点击“论文回溯”，图中突出显示 2DGS。沿箭头回到 3DGS 或追踪可变形径向核。SuGaR 和 3D Convex Splatting 供并列阅读。点击 3DGS 可查看它如何实现实时新视角渲染。
 
 ![2DGS 单篇回溯与速读卡片](../../docs/images/2dgs-trace.png)
 

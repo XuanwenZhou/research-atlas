@@ -462,6 +462,7 @@
         "paper_id": "3dgs-paper",
         "scope": "3D Gaussian Splatting 研究领域",
         "reason": "3DGS 将可学习高斯、密度控制和分块光栅化结合起来，2DGS 和 Scaffold-GS 分别将它用于表面重建和结构化表示。",
+        "point": "从多视角照片中学习一组三维高斯，结合自适应密度控制和可微光栅化，实现了显式辐射场的实时新视角渲染。",
         "verification": "verified",
         "evidence": [
           {
@@ -673,6 +674,7 @@
         "kind": "branch",
         "scope": "锚点驱动的视角自适应高斯",
         "reason": "Scaffold-GS 用锚点按视角生成高斯，HAC 再利用锚点之间的关联压缩模型。",
+        "point": "让一组高斯共享锚点特征，再按观察方向和距离动态生成各自的属性，减少了逐个存储高斯参数的开销。",
         "verification": "verified",
         "evidence": [
           {

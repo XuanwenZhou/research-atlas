@@ -32907,6 +32907,7 @@
         "paper_id": "paper-method-1",
         "scope": "3D Gaussian Splatting 研究领域",
         "reason": "3DGS 将可学习高斯、密度控制和分块光栅化结合起来，2DGS 和 Scaffold-GS 分别将它用于表面重建和结构化表示。",
+        "point": "从多视角照片中学习一组三维高斯，结合自适应密度控制和可微光栅化，实现了显式辐射场的实时新视角渲染。",
         "verification": "verified",
         "evidence": [
           {
@@ -33755,6 +33756,7 @@
         "kind": "branch",
         "scope": "锚点驱动的视角自适应高斯",
         "reason": "Scaffold-GS 用锚点按视角生成高斯，HAC 再利用锚点之间的关联压缩模型。",
+        "point": "让一组高斯共享锚点特征，再按观察方向和距离动态生成各自的属性，减少了逐个存储高斯参数的开销。",
         "verification": "verified",
         "evidence": [
           {
@@ -38384,6 +38386,7 @@
         "paper_id": "paper-method-59",
         "scope": "高斯物质点仿真与渲染",
         "reason": "PhysGaussian 让同一组高斯承担物理仿真与渲染，DreamPhysics 沿用它的高斯状态更新方式。",
+        "point": "让同一组三维高斯兼作物质点和渲染图元，仿真得到的位移和形变可以直接用于绘制物体。",
         "verification": "verified",
         "evidence": [
           {
@@ -39703,6 +39706,7 @@
         "paper_id": "paper-method-75",
         "scope": "表面对齐高斯与网格联合优化",
         "reason": "SuGaR 将高斯对齐到表面并绑定到网格，2D-SuGaR 沿用三角形绑定来优化几何和外观。",
+        "point": "将高斯贴合到物体表面并提取网格，再把新高斯绑定到三角形上，让几何形状和外观可以一起优化和编辑。",
         "verification": "verified",
         "evidence": [
           {
@@ -40212,6 +40216,7 @@
         "paper_id": "paper-method-78",
         "scope": "基于射线与二维高斯求交的表面重建",
         "reason": "2DGS 直接计算射线与二维高斯圆盘的交点，GS-2DGS 沿用这一深度计算方法来重建反光物体。",
+        "point": "把三维高斯体改为有朝向的二维高斯圆盘，用相机射线与圆盘的交点计算深度，减少不同视角下的表面错位。",
         "verification": "verified",
         "evidence": [
           {
@@ -58058,6 +58063,7 @@
         "paper_id": "paper-method-tosi-1",
         "scope": "单网络实时隐式 RGB-D SLAM",
         "reason": "iMAP 用单个网络在线跟踪相机和更新地图，NICE-SLAM 继而将场景表示分解为分层的局部特征。",
+        "point": "用单个神经网络表示整张地图，一边根据 RGB-D 图像在线更新网络，一边用这张地图实时跟踪相机位姿。",
         "verification": "verified",
         "evidence": [
           {
@@ -58251,6 +58257,7 @@
         "paper_id": "paper-method-tosi-5",
         "scope": "神经隐式 SLAM 的室内建图精度",
         "reason": "在 Replica 实验中，分层网格降低了相对 iMAP 的深度误差，Co-SLAM 团队用统一的网格裁剪规则复测后也观察到这一趋势。",
+        "point": "用分层网格保留局部几何细节，在 Replica 八个场景上，平均深度 L1 误差比作者复现的 iMAP 低约 54%。",
         "verification": "verified",
         "evidence": [
           {
@@ -61770,6 +61777,7 @@
         "paper_id": "paper-method-tosi-33",
         "scope": "神经辐射场新视角合成",
         "reason": "NeRF 通过可微体渲染学习与视角相关的辐射场，D-NeRF 把这套表示扩展到动态场景。",
+        "point": "通过可微体渲染训练神经网络，使它从多视角照片中学到连续辐射场，合成新视角时能重现随视角变化的反光。",
         "verification": "verified",
         "evidence": [
           {

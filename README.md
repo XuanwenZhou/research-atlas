@@ -116,7 +116,7 @@ Windows 用户目录通常为 `%USERPROFILE%/.agents/skills/research-evolution-m
 
 [Scaffold-GS 独立回溯示例](examples/scaffold-gs/README.md)从一篇论文出发，展示锚点表示的来源，以及压缩和多尺度渲染两条后续路线。打开和重置都定位 Scaffold-GS。
 
-已有领域库时，也能从中提取专题。打开 [3DGS 示例](examples/3dgs/README.md)，搜索 `2DGS`，点击“论文回溯”。专题只沿有原文依据的技术关系画箭头。切换到“复现”可查看官方仓库、许可、星标日期和资源用量。用“显示内容”选择栏目，合集和图谱共享设置。
+已有领域库时，也能从中提取专题。打开 [3DGS 示例](examples/3dgs/README.md)，搜索 `2DGS`，点击“论文回溯”。专题只沿有原文依据的技术关系画箭头。点击标有“开创”或“突破”的论文，标题下会用一句话说明它开辟了哪条路线，或解决了什么瓶颈。切换到“复现”可查看官方仓库、许可、星标日期和资源用量。用“显示内容”选择栏目，合集和图谱共享设置。
 
 [如何判断开创与突破](references/evidence-and-verification.md#开创与突破) · [如何估算复现成本](references/reproduction.md) · [单篇回溯与库内专题](references/research-workflow.md#单篇论文回溯)
 

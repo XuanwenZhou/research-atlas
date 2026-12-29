@@ -111,6 +111,9 @@ def validate_details(method, loc, issue):
                 or mark.get('paper_id') not in (method.get('paper_ids') or [])
                 or not all(text(mark.get(k)) for k in ('scope', 'reason'))):
             error('milestone', '标注须明确类型、对应论文、范围、理由和核验状态')
+        elif 'point' in mark and (not text(mark['point'])
+                                  or re.search(r'[\r\n]|[。！？].*\w', mark['point'])):
+            error('milestone_point', '开创点或突破点请用一句话说明')
         elif (not isinstance(mark.get('evidence', []), list)
               or any(not isinstance(e, dict) for e in mark.get('evidence', []))):
             error('milestone_evidence', '标注证据须为对象数组')

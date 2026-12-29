@@ -1,12 +1,12 @@
 # 从一篇 Scaffold-GS 论文出发
 
-[下载离线演进图](https://github.com/XuanwenZhou/research-atlas/releases/download/v1.2.0/research-atlas-scaffold-gs.html) · [查看原始论文](https://arxiv.org/abs/2312.00109) · [查看独立数据](project-data.json)
+[下载离线演进图](https://github.com/XuanwenZhou/research-atlas/releases/download/v1.2.1/research-atlas-scaffold-gs.html) · [查看原始论文](https://arxiv.org/abs/2312.00109) · [查看独立数据](project-data.json)
 
 只需把论文交给 Skill。例如输入下面这句话。
 
 > 使用 $research-evolution-map，从 https://arxiv.org/abs/2312.00109 回溯锚点表示从哪里来，后续有哪些改进，整理成一张独立演进图。
 
-打开 [index.html](index.html) 即可看到目标论文。点击箭头可查原文位置，切换“复现”可看仓库、许可和实验条件。
+打开 [index.html](index.html) 即可看到目标论文，标题下的“开创点”说明锚点如何减少存储开销。点击箭头可查原文位置，切换“复现”可看仓库、许可和实验条件。
 
 ![Scaffold-GS 的独立演进图](../../docs/images/scaffold-gs-trace.png)
 

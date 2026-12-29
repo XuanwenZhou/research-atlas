@@ -717,6 +717,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 .card-empty,.resource small,.repo-line small{font-size:12px;color:var(--muted)}
 .method-detail{min-width:0;overflow-wrap:anywhere}
 .milestone-note,.estimate output{display:block;padding:10px 12px;background:var(--tint);border-left:2px solid var(--accent);font-size:13px;line-height:1.65}
+.milestone-note{text-wrap:pretty}
+.milestone-note b{color:var(--accent);margin-right:.6em;white-space:nowrap}
 .repo-line b{font-variant-numeric:tabular-nums;color:var(--ink);margin:0 5px}
 .resource,.model-row{font-size:13px;line-height:1.7;margin:10px 0}
 .amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0}
@@ -896,7 +898,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const pmap = new Map((c.papers || []).map(p => [p.id, p]));
     const methods = (c.methods || []).map(m => {
       const ps = (m.paper_ids || []).map(id => pmap.get(id)).filter(Boolean);
-      const p = ps[0] || {};
+      const p = (badge(m) && ps.find(p => p.id === m.milestone.paper_id)) || ps[0] || {};
       const dates = ps.map(x => x.first_public_date).filter(Boolean).sort();
       const legacy = m.legacy || {};
       return {
@@ -1460,10 +1462,10 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     ];
     const clsBasis = m.classification_basis === '沿用既有方法合集的技术分类，具体归属待原文复核。' ? '' : m.classification_basis;
 
-    const sourceItems = [...(m.evidence || []), ...(badge(m) ? m.milestone.evidence || [] : [])]
+    const mark = badge(m);
+    const sourceItems = [...(m.evidence || []), ...(mark ? m.milestone.evidence || [] : [])]
       .filter(item => item.source_type !== 'legacy' && item.url);
     const sources = evidenceLinks(sourceItems, m);
-    const mark = badge(m);
     const label = mark || (m.featured ? '代表方法' : '');
     const track = D.tracks.find(t => t.target_method_id === id && (dialog || state.scope !== 'research' || t.id !== D.research.id));
     return `<div class="method-detail">
@@ -1474,7 +1476,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       </div>
       <${dialog ? 'h2 id="dialog-title"' : 'h3'}>${E(displayText(m.name))}</${dialog ? 'h2' : 'h3'}>
       <p class="paper-title">${link(m.url,m.title) || E(displayText(m.title))}</p>
-      ${mark ? `<p class="milestone-note"><b>${E(m.milestone.scope)}</b> · ${E(m.milestone.reason)}</p>` : ''}
+      ${mark ? `<p class="milestone-note"><b title="${E(m.milestone.scope)}">${mark}点</b>${E(m.milestone.point || m.milestone.reason)}</p>` : ''}
       <div class="detail-links"><button type="button" data-locate="${E(id)}">在演进图中定位</button>
         ${track ? `<button type="button" data-trace="${E(track.id)}">论文回溯</button>` : ''}</div>
       ${cardSections(m,{
