@@ -1,4 +1,4 @@
-"""Create a focused track from reviewed links in a project. No online search."""
+"""Extract a track from an existing project. For one paper without an atlas, use start_trace.py."""
 import argparse
 from collections import defaultdict, deque
 from pathlib import Path

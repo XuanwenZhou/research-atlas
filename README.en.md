@@ -108,7 +108,7 @@ Add the new methods, taxonomy assignments, and evidence-backed relations while p
 then rebuild the HTML atlas and bibliography exports.
 ```
 
-Start from a single paper with a PDF, link, or title.
+**Start with just one PDF, link, or title.** The Skill reads the paper, searches for related work and builds a standalone map. No existing atlas or project file is required.
 
 ```text
 Use $research-evolution-map to trace this paper’s predecessors, later improvements,
@@ -116,7 +116,9 @@ and parallel approaches. Identify foundational work and breakthroughs where evid
 supports them. Check code, weights, compute, datasets, and model usage.
 ```
 
-In the [3DGS example](examples/3dgs/README.md), search for `2DGS` and open 论文回溯. This focused view uses only verified technical links grounded in the original papers. Select 复现 to inspect repository links, license terms, dated GitHub stars, and resource estimates. Customize both the catalog and the graph with 显示内容.
+Open the [standalone Scaffold-GS example](examples/scaffold-gs/README.md) to see how the anchor design led to work on compression and multiscale rendering. Opening or resetting the map returns to Scaffold-GS.
+
+You can also extract a focused view from an existing atlas. In the [3DGS example](examples/3dgs/README.md), search for `2DGS` and open 论文回溯. This focused view uses only verified technical links grounded in the original papers. Select 复现 to inspect repository links, license terms, dated GitHub stars, and resource estimates. Customize both the catalog and the graph with 显示内容.
 
 <a name="workflow"></a>
 
@@ -134,11 +136,11 @@ Survey parsing, method extraction, deduplication, taxonomy synthesis, lineage an
 <details>
 <summary>See how structured data builds the atlas</summary>
 
-The AI agent handles literature reading and technical judgment; Python scripts handle deterministic validation, HTML packaging, and bibliographic exports.
+The agent reads papers and assesses technical links. Python scripts can retrieve candidates from OpenAlex, check the data, build the HTML and export bibliographies.
 
 ```mermaid
 flowchart LR
-    A["Surveys & Primary Papers"] --> B["Agent: Method Extraction & Synthesis"]
+    A["Field, survey or single paper"] --> B["Review the paper and related work"]
     B --> C["Taxonomy & Relation Evidence"]
     C --> D["Project JSON"]
     D --> E["validate_data.py"]
@@ -293,7 +295,8 @@ research-atlas/
 ├── assets/                 # Generic HTML template, synthetic example, and skill icons
 ├── references/             # Workflow, taxonomy, relation, and evidence specifications
 ├── scripts/                # Validation, deduplication, HTML build, export, and self-tests
-├── examples/3dgs/          # 3DGS showcase HTML, JSON, CSV, and BibTeX built from the generic template
+├── examples/3dgs/          # Full 3DGS atlas and the embedded 2DGS view
+├── examples/scaffold-gs/   # Standalone map built from one paper
 └── docs/                   # Real screenshots, README icons, and brand assets
 ```
 

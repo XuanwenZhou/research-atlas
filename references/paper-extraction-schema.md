@@ -18,7 +18,7 @@ id、name、parent_id（一级 null，二级指一级）、definition、problem�
 
 ## edges
 
-id、source、target 指方法 ID，起点是前驱，终点是使用者；论文经 paper_ids 追溯。type 仅 direct/extension/borrow/theme。description、basis、claim_basis（fact/inference）、confidence（0–1；未校准用 null）、verification、evidence[]。theme 存储顺序无继承语义。已核非 theme 边必须为 fact，有原始全文证据、位置和核验日期；仅凭题名/元数据记录不得标为 fact；推断继承候选只能待核并明确显示。同一对方法已有技术边时不重复添加 theme 边。
+id、source、target 指方法 ID，起点是前驱，终点是使用者；论文经 paper_ids 追溯。type 仅 direct/extension/borrow/theme。description、basis、claim_basis（fact/inference）、confidence（0–1，未校准时用 null，已核原文事实无需估计概率）、verification、evidence[]。theme 存储顺序无继承语义。已核非 theme 边必须为 fact，有原始全文证据、位置和核验日期；仅凭题名/元数据记录不得标为 fact；推断继承候选只能待核并明确显示。同一对方法已有技术边时不重复添加 theme 边。
 
 ## 来源和证据
 
@@ -41,4 +41,5 @@ metadata：schema_version="1.0"、domain、title、description、version、searc
 - `methods[].milestone` 每方法至多一项，填 `kind`（field、branch 或 breakthrough）、`scope`（具体范围）、`reason`（一句话）、`paper_id`（须属于该方法）、`verification` 和 `evidence[]`。只有 verified 显示。代表性 `featured` 独立保留。
 - 标注证据沿用原字段，增加 `role`。开创需原文 origin、前作 prior_art 和独立采用 adoption。领域开创至少提供两条不同分支的独立采用文献。突破需可比实验 comparison 和独立验证 replication。前作可引用摘要，其余须有原始全文、定位、概述和核验日。程序能检查来源是否重复，团队独立性与实验可比性由研究者回查。
 - `methods[].reproduction` 保存代码、复现概览、训练、推理、数据规模和调用费用，详见[复现指南](reproduction.md)。来源类型可补 project、repository 和官方价目表。
-- `research_tracks[].target_method_id` 指定单篇回溯的目标，必须属于 `method_ids`。省略 groups 与 assignments 时复用全域分类。专题仅显示有原文依据的已核技术边，全域数据保持不变。
+- `metadata.target_method_id` 指定独立图的目标方法。每个方法都应在 `evidence` 中提供原始论文的正文或摘要位置。全图限于已核事实技术边，可以保留没有连线的并行方法。
+- `research_tracks[].target_method_id` 指定已有库专题的目标，必须属于 `method_ids`。省略 groups 与 assignments 时复用全域分类。专题仅显示有原文依据的已核技术边，全域数据保持不变。

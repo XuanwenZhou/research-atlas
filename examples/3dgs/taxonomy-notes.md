@@ -2,7 +2,7 @@
 
 本次根据领域综述的章节术语、代表方法的机制和现有分组范围修订导航名称。中文名称是对文献术语的编辑归纳，不宣称这21类是某篇综述的原始分类或唯一标准体系。
 
-调整范围仅为分类名称、短说明、定义和命名依据；分类ID、493个方法的归属、484条关系、论文信息及核验状态均保持不变。图谱仍默认显示全部方法，没有精选主线或专题配置。
+下表按主分类计数。v1.2 根据 [PhysGaussian 原文](https://arxiv.org/pdf/2311.12198) 第 3 节，将其主分类调为物理仿真，保留动态场景重建为辅助分类。
 
 | 原名称 | 新名称 | 对应英文术语 | 方法数 | 命名依据 |
 |---|---|---|---:|---|
@@ -14,13 +14,13 @@
 | 稀疏视角与先验 | 稀疏视角重建 | Sparse-view Reconstruction | 7 | S2 2.5；S3 III-D |
 | 替代基元与渲染 | 渲染基元设计 | Rendering Primitive Design | 12 | S1 III；S3 VI-B、VII-B |
 | 表面与网格重建 | 三维几何重建 | 3D Geometry Reconstruction | 22 | S2 4.2；S3 V-B、VII-B |
-| 动态表示与重建 | 动态场景重建 | Dynamic Scene Reconstruction | 28 | S1 IV-B；S2 2.4；S3 V-A |
+| 动态表示与重建 | 动态场景重建 | Dynamic Scene Reconstruction | 27 | S1 IV-B；S2 2.4；S3 V-A |
 | 街景与大范围场景 | 大规模场景重建 | Large-scale Scene Reconstruction | 12 | S2 2.5；S3 IV-C |
 | 前馈与泛化重建 | 学习式三维重建 | Learning-based 3D Reconstruction | 38 | S2 2.5；S3 III-C；P2、P3、P4 |
 | 相机优化与采集退化 | 鲁棒三维重建 | Robust 3D Reconstruction | 12 | S2 2.5；S3 III-B、VIII-B |
 | 医疗与内镜 | 医学三维重建 | Medical 3D Reconstruction | 8 | S2 2.4；P5 |
 | 编辑与运动控制 | 三维场景编辑 | 3D Scene Editing | 23 | S1 V；S2 3；S3 V-C |
-| 物理仿真与交互 | 物理仿真 | Physics Simulation | 8 | S1 III-D；S2 3.3；S3 V-F |
+| 物理仿真与交互 | 物理仿真 | Physics Simulation | 9 | S1 III-D；S2 3.3；S3 V-F |
 | 3D / 4D 生成 | 3D/4D 内容生成 | 3D/4D Content Generation | 39 | S1 VI；S2 4.4；S3 IV-B |
 | 语义与分割 | 三维语义理解 | 3D Semantic Understanding | 18 | S1 VII；S2 4.1；S3 V-E |
 | 高斯 SLAM 与定位 | 3DGS-SLAM | 3D Gaussian Splatting SLAM | 64 | S1 VII-D；S2 4.2；S3 IV-C2 |

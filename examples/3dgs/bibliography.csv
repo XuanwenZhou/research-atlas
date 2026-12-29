@@ -1,5 +1,5 @@
 ﻿id,title,authors,doi,arxiv_id,first_public_date,publication_date,venue,publication_status,url,verification
-paper-method-1,3D Gaussian Splatting for Real-Time Radiance Field Rendering,Bernhard Kerbl; Georgios Kopanas; Thomas Leimkühler; George Drettakis,,2308.04079,2023-07-26,2023-07-26,,unknown,https://arxiv.org/abs/2308.04079,pending
+paper-method-1,3D Gaussian Splatting for Real-Time Radiance Field Rendering,Bernhard Kerbl; Georgios Kopanas; Thomas Leimkühler; George Drettakis,10.1145/3592433,2308.04079,2023-07-26,2023-07-26,ACM Transactions on Graphics,published,https://arxiv.org/abs/2308.04079,pending
 paper-method-2,Compact 3D Gaussian Representation for Radiance Field,Joo Chan Lee; Daniel Rho; Xiangyu Sun; Jong Hwan Ko; Eunbyung Park,,2311.13681,2023-11-22,,,unknown,https://arxiv.org/abs/2311.13681,pending
 paper-method-3,CompGS: Smaller and Faster Gaussian Splatting with Vector Quantization,KL Navaneet; Kossar Pourahmadi Meibodi; Soroush Abbasi Koohpayegani; Hamed Pirsiavash,,2311.18159,2023-11-30,,,unknown,https://arxiv.org/abs/2311.18159,pending
 paper-method-4,LightGaussian: Unbounded 3D Gaussian Compression with 15x Reduction and 200+ FPS,Zhiwen Fan; Kevin Wang; Kairun Wen; Zehao Zhu; Dejia Xu; Zhangyang Wang,,2311.17245,2023-11-28,,,unknown,https://arxiv.org/abs/2311.17245,pending
@@ -54,7 +54,7 @@ paper-method-55,Dynamic 3D Gaussians: Tracking by Persistent Dynamic View Synthe
 paper-method-56,4D Gaussian Splatting for Real-Time Dynamic Scene Rendering,,,2310.08528,2023-10,,,unknown,https://arxiv.org/abs/2310.08528,pending
 paper-method-57,Real-time Photorealistic Dynamic Scene Representation and Rendering with 4D Gaussian Splatting,,,2310.10642,2023-10,,,unknown,https://arxiv.org/abs/2310.10642,pending
 paper-method-58,An efficient 3d gaussian representation for monocular/multi-view dynamic scenes,,,2311.12897,2023-11,,,unknown,https://arxiv.org/abs/2311.12897,pending
-paper-method-59,PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics,,,2311.12198,2023-11,,,unknown,https://arxiv.org/abs/2311.12198,pending
+paper-method-59,PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics,Tianyi Xie; Zeshun Zong; Yuxing Qiu; Xuan Li; Yutao Feng; Yin Yang; Chenfanfu Jiang,,2311.12198,2023-11,,,unknown,https://arxiv.org/abs/2311.12198,pending
 paper-method-60,DynMF: Neural Motion Factorization for Real-time Dynamic View Synthesis with 3D Gaussian Splatting,,,2312.00112,2023-12,,,unknown,https://arxiv.org/abs/2312.00112,pending
 paper-method-61,Md-splatting: Learning metric deformation from 4d gaussians in highly deformable scenes,,,2312.00583,2023-12,,,unknown,https://arxiv.org/abs/2312.00583,pending
 paper-method-62,3dgstream: On-the-fly training of 3d gaussians for efficient streaming of photo-realistic free-viewpoint videos,,,2403.01444,2024-03,,,unknown,https://arxiv.org/abs/2403.01444,pending
@@ -377,7 +377,7 @@ paper-method-tosi-197,I2-SLAM: Inverting imaging process for robust photorealist
 paper-method-tosi-198,Neuv-SLAM: Fast neural multiresolution voxel optimization for RGBD dense SLAM,,,2402.02020,2025,,,unknown,https://arxiv.org/abs/2402.02020,pending
 paper-method-tosi-199,Vox-Fusion++: Voxel-based neural implicit dense tracking and mapping with multi-maps,,,2403.12536,2024,,,unknown,https://arxiv.org/abs/2403.12536,pending
 paper-method-tosi-200,Neural implicit dense semantic SLAM,,,2304.14560,2023,,,unknown,https://arxiv.org/abs/2304.14560,pending
-paper-method-tosi-33,NeRF: Representing scenes as neural radiance fields for view synthesis,,,2003.08934,2020-03,,,unknown,https://arxiv.org/abs/2003.08934,pending
+paper-method-tosi-33,NeRF: Representing scenes as neural radiance fields for view synthesis,Ben Mildenhall; Pratul P. Srinivasan; Matthew Tancik; Jonathan T. Barron; Ravi Ramamoorthi; Ren Ng,,2003.08934,2020-03,,,unknown,https://arxiv.org/abs/2003.08934,pending
 paper-method-update-envgs,EnvGS: Modeling View-Dependent Appearance with Environment Gaussian,Tao Xie; Xi Chen; Zhen Xu; Yiman Xie; Yudong Jin; Yujun Shen; Sida Peng; Hujun Bao; Xiaowei Zhou,,2412.15215,2024-12-19,2025-06,,unknown,https://arxiv.org/abs/2412.15215,pending
 paper-method-update-rng,RNG: Relightable Neural Gaussians,Jiahui Fan; Fujun Luan; Jian Yang; Miloš Hašan; Beibei Wang,,2409.19702,2024-09-29,2025-06,,unknown,https://arxiv.org/abs/2409.19702,pending
 paper-method-update-gs-id,GS-ID: Illumination Decomposition on Gaussian Splatting via Adaptive Light Aggregation and Diffusion-Guided Material Priors,Kang Du; Zhihao Liang; Yulin Shen; Zeyu Wang,,2408.08524,2024-08-16,2025-10,,unknown,https://arxiv.org/abs/2408.08524,pending

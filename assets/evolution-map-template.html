@@ -960,6 +960,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }
 
   const D = hydrateData(JSON.parse(document.getElementById('method-data').textContent));
+  const seedId = D.metadata.target_method_id;
   D.groups = orderHierarchy(D.groups);
   D.tracks = D.tracks.map(t => ({...t, groups: orderHierarchy(t.groups || [])}));
 
@@ -998,6 +999,28 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   $('[data-scope="all"]').textContent = '全部方法 ' + D.methods.length;
   $('#track-buttons').innerHTML = D.tracks.map(t => `<button type="button" data-scope="research" data-track="${E(t.id)}" aria-pressed="false">${E(displayText(t.name))}</button>`).join('');
 
+  if(seedId){
+    $('#track-buttons').parentElement.hidden = !D.tracks.length;
+    $('[data-scope="all"]').textContent = '回到目标论文';
+    const seed = D.methods.find(m => m.id === seedId);
+    $('.hero-copy h1').textContent = displayText(seed.name) + ' 的技术脉络';
+    $('#overview-tab').firstChild.textContent = '相关方法 ';
+    $('#overview-view h2').textContent = '相关方法';
+    $('.chart-note').textContent = '点击连线查看原文依据。拖动空白处平移，Ctrl + 滚轮缩放。';
+    if(!D.tracks.length){
+      const present = new Set(D.edges.map(e => e.type));
+      for(const type of ['direct','extension','borrow','theme']){
+        if(present.has(type)) continue;
+        $('.legend .' + type).parentElement.remove();
+        $('#graph-relations option[value="' + type + '"]').remove();
+      }
+      $('#graph-relations option[value="technical"]').remove();
+    }
+    $('#evolution-view .section-heading h2').textContent = '单篇论文回溯';
+    $('#evolution-view .section-heading p').textContent = D.edges.some(e => e.source === seedId || e.target === seedId)
+      ? '沿箭头查看技术来源和后续改进。'
+      : '暂未核实直接的技术关系。';
+  }
   const methods = new Map(D.methods.map(m => [m.id, m]));
   const groups = new Map(D.groups.map(g => [g.id, g]));
   const hasHierarchy = D.groups.some(g => g.parent_id && groups.has(g.parent_id));
@@ -1185,7 +1208,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       seen.add(key);
       const s = surveys.get(r.survey_id) || (u && D.surveys.find(s => safeURL(s.url) === u.split('#')[0]));
       const p = u ? resolvePaperByUrl(u) : null;
-      const fallbackTitle = fallbackMethod && u && r.source_type === 'primary_paper' ? fallbackMethod.title : '';
+      const fallbackTitle = fallbackMethod && u && safeURL(fallbackMethod.url) === u ? fallbackMethod.title : '';
       const label = r.title || s?.title || p?.title || fallbackTitle || '参考文献';
       const head = u ? link(u, label) : `<span>${E(displayText(label))}</span>`;
       const locHtml = loc ? `<span class="ev-locator">原文位置：${E(displayText(loc))}</span>` : '';
@@ -1243,7 +1266,10 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         button.setAttribute('aria-pressed', String(options.length === chosen.size && options.every(k => chosen.has(k))));
       });
       card.querySelectorAll('[data-column]').forEach(box => box.checked = chosen.has(box.dataset.column));
-      card.querySelectorAll('[data-section]').forEach(part => part.hidden = !chosen.has(part.dataset.section));
+      const reading = chosen.size === presets.read.length && presets.read.every(k => chosen.has(k));
+      card.querySelectorAll('[data-section]').forEach(part => {
+        part.hidden = !chosen.has(part.dataset.section) || (reading && !!part.querySelector('.code-pending'));
+      });
       card.querySelector('[data-all]').textContent = chosen.size === presets.all.length ? '清空' : '全选';
       card.querySelector('.card-empty').hidden = !!card.querySelector('[data-section]:not([hidden])');
     });
@@ -1362,12 +1388,15 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       <output aria-live="polite"></output></div>`;
   }
   function codeInfo(c){
-    if(!c) return '';
-    const label = {official:'官方仓库', third_party:'第三方复现', not_found:'未找到官方实现', unconfirmed:'官方实现未确认'}[c.status];
+    if(!c || c.status === 'unconfirmed') return '<p class="code-pending">开源状态待核查</p>';
+    if(c.status === 'not_open') return `<p class="repo-line"><b>未开源</b> ${D.metadata.is_synthetic ? '' : link(c.source_url,'作者说明')}</p><p>${E(c.note)}</p>`;
+    const label = {official:'官方仓库', third_party:'第三方复现', not_found:'未找到官方实现'}[c.status];
+    const access = {open:'已开源', restricted:'未开源（源码公开，许可受限）', mixed:'部分代码许可受限', unknown:'许可未确认'}[c.openness];
     const details = [['训练',c.training],['推理',c.inference],['权重',c.weights]]
       .filter(([,v]) => v).map(([k,v]) => `${k}${v}`).join(' · ');
-    return `<p class="repo-line">${link(c.url,label) || label}
+    return `<p class="repo-line">${access ? '<b>' + access + '</b> ' : ''}${link(c.url,label) || label}
       ${c.stars != null ? `<b>★ ${fmt(c.stars)}</b><small>${E(c.checked_at)}</small>` : ''}</p>
+      ${c.note ? `<p>${E(c.note)}</p>` : ''}
       ${details ? `<p>${E(details)}</p>` : ''}
       ${c.license ? `<p>${link(c.license_url,c.license) || E(c.license)}</p>` : ''}`;
   }
@@ -1562,7 +1591,16 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   function edgePath(a, b, railIdx=0){
     const ay = a.y + nodeH / 2, by = b.y + nodeH / 2;
-    if(a.group !== b.group && state.scope === 'research' && D.research.target_method_id){
+    if(a.group !== b.group && (state.scope === 'research' ? D.research.target_method_id : seedId)){
+      if(seedId && b.x > a.x + nodeW && b.x - a.x - nodeW <= 36){
+        const ax = a.x + nodeW, turnX = (ax + b.x) / 2;
+        if(Math.abs(by - ay) > 170){
+          const down = by > ay, startY = down ? a.y + nodeH : a.y;
+          const startX = a.x + nodeW * .7;
+          return `M ${startX} ${startY} V ${startY + (down ? 12 : -12)} H ${turnX - 7} V ${by} H ${b.x}`;
+        }
+        return `M ${ax} ${ay} H ${turnX + 3} V ${by} H ${b.x}`;
+      }
       // Approach through the gap beside the target so parallel methods stay clear.
       const down = b.y > a.y, sx = a.x + nodeW / 2, tx = b.x + nodeW / 2;
       const sy = down ? a.y + nodeH : a.y, ty = down ? b.y : b.y + nodeH;
@@ -1679,7 +1717,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
     const nodes = graphMethods.map(m => {
       const p = positions.get(m.id), placement = researchPlacements.get(m.id);
-      const isTarget = isResearch && m.id === D.research.target_method_id;
+      const isTarget = m.id === (isResearch ? D.research.target_method_id : seedId);
       const role = badge(m) || (isResearch && !D.research.target_method_id
         ? (p.group !== placement.primary ? '交叉关联' : placement.role || '') : m.featured ? '代表' : '');
       return `<g class="graph-node${isTarget ? ' trace-target' : ''}" data-node="${E(m.id)}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${E(displayText(m.name) + '，' + displayDate(m) + '，' + role + '，查看方法详情')}">
@@ -1694,7 +1732,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     $('#evolution-svg').classList.toggle('dense-graph', graphEdges.length > 60);
     $('#evolution-svg').innerHTML = `${definitions}<rect class="graph-canvas-bg" x="0" y="0" width="${graphWidth}" height="${graphHeight}"/>${laneMarkup.join('')}${colStripes.join('')}<rect class="axis-bg" x="0" y="0" width="${graphWidth}" height="70"/><line class="axis-border" x1="0" y1="70" x2="${graphWidth}" y2="70"/><text class="axis-label" x="18" y="29">技术路线 / TIME</text><text class="axis-sub" x="18" y="49">时间位置不等同于继承</text>${axes.join('')}<g id="graph-edges">${paths}</g><g id="graph-nodes">${nodes}</g>`;
     $('#evolution-svg').setAttribute('viewBox', `0 0 ${graphWidth} ${graphHeight}`);
-    if(resetScroll && ($('#graph-direction').value || $('#graph-search').value || (isResearch && D.research.target_method_id))){
+    if(resetScroll && ($('#graph-direction').value || $('#graph-search').value || (isResearch ? D.research.target_method_id : seedId))){
       state.zoom = Math.max(.7, Math.min(1, ($('#graph-viewport').clientWidth - 16) / graphWidth));
     }
     applyZoom();
@@ -1706,8 +1744,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }
 
   function highlightSelection(){
-    const overview = state.scope === 'research' && D.research.target_method_id &&
-      state.selected === D.research.target_method_id && !$('#neighbor-only').checked;
+    const target = state.scope === 'research' ? D.research.target_method_id : seedId;
+    const overview = target && state.selected === target && !$('#neighbor-only').checked;
     const hasFocus = !overview && !!(state.selected || state.selectedEdge);
     const neighbors = new Set(state.selected ? [state.selected] : []), activeEdges = new Set();
     if(state.selected){
@@ -1753,7 +1791,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     $('#graph-year-from').value = ''; $('#graph-year-to').value = '';
     $('#graph-context').value = 'direct'; state.period = 'all'; $('#neighbor-only').checked = false;
     if(state.scope !== 'research' || !researchPlacements.has(id)) state.scope = 'all';
-    directionOptions(); scopeButtons(); showView('evolution', true); renderGraph(false); selectMethod(id);
+    directionOptions(); scopeButtons(); showView('evolution', !seedId); renderGraph(false); selectMethod(id);
     const p = positions.get(id), v = $('#graph-viewport');
     if(p){
       v.scrollLeft = Math.max(0, (p.x + nodeW / 2) * state.zoom - v.clientWidth / 2);
@@ -1867,6 +1905,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     $('#graph-year-from').value = ''; $('#graph-year-to').value = '';
     $('#graph-relations').value = 'all'; state.period = 'all';
     directionOptions(); scopeButtons(); clearSelection(false); renderGraph();
+    if(seedId && state.scope === 'all') locateMethod(seedId);
   }
   $('#graph-reset').addEventListener('click', () => resetGraph());
   $('#graph-empty-reset').addEventListener('click', () => resetGraph());
@@ -1953,7 +1992,9 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   function currentSubset(){
     if(collection.length === D.methods.length) return D.canonical;
     const ids = new Set(collection.map(m => m.id)), ms = D.canonical.methods.filter(m => ids.has(m.id)), pids = new Set(ms.flatMap(m => m.paper_ids));
-    return {...D.canonical, papers:D.canonical.papers.filter(p => pids.has(p.id)), methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
+    const metadata = {...D.metadata};
+    if(!ids.has(seedId)) delete metadata.target_method_id;
+    return {...D.canonical, metadata, papers:D.canonical.papers.filter(p => pids.has(p.id)), methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
   }
   function bibliographyCSV(papers){
     const keys = ['id','title','authors','doi','arxiv_id','first_public_date','publication_date','venue','publication_status','url','verification'];
@@ -2016,6 +2057,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   filterCollection();
   if(location.hash === '#research' && D.tracks.length){
     openScope(D.tracks[0].id);
+  }else if(seedId){
+    openScope();
   }
   window.__RESEARCH_MAP__ = {
     methodCount: D.methods.length,

@@ -1,0 +1,1074 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "domain": "Scaffold-GS · 单篇回溯",
+    "target_method_id": "seed",
+    "search_cutoff": "2026-12-29",
+    "coverage_limitations": "围绕锚点表示选取两项后续工作和一项同期对照。前向引用取 OpenAlex 首页，未穷尽所有分支。",
+    "search_log": [
+      {
+        "date": "2026-12-29",
+        "scope": "从 Scaffold-GS 回溯锚点表示的来源与后续",
+        "channels": [
+          "arXiv 作者与版本页、原文、作者项目页、GitHub 仓库与许可",
+          "OpenAlex W4402716405 参考文献与前向引用首页",
+          "Crossref 的 3DGS 在线出版记录"
+        ],
+        "results": "索引返回 56 项参考文献、50 项前向引用、9 项相关工作。对照原文后，收入 3DGS、HAC、Octree-GS 和 SOGS。SOGS 采用独立的网格排序方法。",
+        "milestone_review": {
+          "line": "已对照 3DGS、Scaffold-GS 和独立团队的 HAC。",
+          "compression": "本例只比较两种压缩方案，未评估全部压缩方法的优先权。",
+          "levels": "本例仅核对 Octree-GS 的锚点设计来源。"
+        }
+      }
+    ],
+    "description": "从三维高斯到锚点表示，追踪压缩与多尺度渲染两条后续路线。"
+  },
+  "papers": [
+    {
+      "id": "3dgs-paper",
+      "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+      "authors": [
+        "Bernhard Kerbl",
+        "Georgios Kopanas",
+        "Thomas Leimkühler",
+        "George Drettakis"
+      ],
+      "url": "https://arxiv.org/abs/2308.04079",
+      "url_status": "verified",
+      "arxiv_id": "2308.04079",
+      "first_public_date": "2023-07-26",
+      "date_basis": "ACM TOG 在线出版",
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "title",
+          "url": "https://arxiv.org/abs/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "Authors、Submission history",
+          "summary": "核对论文题名、作者和预印本提交时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "first_public_date",
+          "url": "https://api.crossref.org/works/10.1145/3592433",
+          "source_type": "publisher",
+          "access_level": "metadata",
+          "locator": "published-online",
+          "summary": "Crossref 收录的在线出版日期为 2023 年 7 月 26 日，早于预印本。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "Crossref"
+        }
+      ],
+      "doi": "10.1145/3592433",
+      "publication_date": "2023-07-26",
+      "venue": "ACM Transactions on Graphics",
+      "publication_status": "published",
+      "inclusion_reason": "用显式三维高斯表示辐射场。",
+      "related_method_ids": [
+        "seed",
+        "sogs"
+      ],
+      "route_status": "existing"
+    },
+    {
+      "id": "seed-paper",
+      "title": "Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering",
+      "authors": [
+        "Tao Lu",
+        "Mulin Yu",
+        "Linning Xu",
+        "Yuanbo Xiangli",
+        "Limin Wang",
+        "Dahua Lin",
+        "Bo Dai"
+      ],
+      "url": "https://arxiv.org/abs/2312.00109",
+      "url_status": "verified",
+      "arxiv_id": "2312.00109",
+      "first_public_date": "2023-11-30",
+      "date_basis": "arXiv 首次提交",
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "title",
+          "url": "https://arxiv.org/abs/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "Authors、Submission history",
+          "summary": "核对论文题名、作者和预印本提交时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "inclusion_reason": "按视角解码锚点以减少高斯存储量。",
+      "related_method_ids": [
+        "3dgs",
+        "hac",
+        "octree"
+      ],
+      "route_status": "existing"
+    },
+    {
+      "id": "sogs-paper",
+      "title": "Compact 3D Scene Representation via Self-Organizing Gaussian Grids",
+      "authors": [
+        "Wieland Morgenstern",
+        "Florian Barthel",
+        "Anna Hilsmann",
+        "Peter Eisert"
+      ],
+      "url": "https://arxiv.org/abs/2312.13299",
+      "url_status": "verified",
+      "arxiv_id": "2312.13299",
+      "first_public_date": "2023-12-19",
+      "date_basis": "arXiv 首次提交",
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "title",
+          "url": "https://arxiv.org/abs/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "Authors、Submission history",
+          "summary": "核对论文题名、作者和预印本提交时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "inclusion_reason": "用二维网格排列高斯属性以便压缩。",
+      "related_method_ids": [
+        "3dgs"
+      ],
+      "route_status": "new_branch"
+    },
+    {
+      "id": "hac-paper",
+      "title": "HAC: Hash-grid Assisted Context for 3D Gaussian Splatting Compression",
+      "authors": [
+        "Yihang Chen",
+        "Qianyi Wu",
+        "Weiyao Lin",
+        "Mehrtash Harandi",
+        "Jianfei Cai"
+      ],
+      "url": "https://arxiv.org/abs/2403.14530",
+      "url_status": "verified",
+      "arxiv_id": "2403.14530",
+      "first_public_date": "2024-03-21",
+      "date_basis": "arXiv 首次提交",
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "title",
+          "url": "https://arxiv.org/abs/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "Authors、Submission history",
+          "summary": "核对论文题名、作者和预印本提交时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "inclusion_reason": "对锚点属性做上下文熵编码。",
+      "related_method_ids": [
+        "seed"
+      ],
+      "route_status": "new_branch"
+    },
+    {
+      "id": "octree-paper",
+      "title": "Octree-GS: Towards Consistent Real-time Rendering with LOD-Structured 3D Gaussians",
+      "authors": [
+        "Kerui Ren",
+        "Lihan Jiang",
+        "Tao Lu",
+        "Mulin Yu",
+        "Linning Xu",
+        "Zhangkai Ni",
+        "Bo Dai"
+      ],
+      "url": "https://arxiv.org/abs/2403.17898",
+      "url_status": "verified",
+      "arxiv_id": "2403.17898",
+      "first_public_date": "2024-03-26",
+      "date_basis": "arXiv 首次提交",
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "title",
+          "url": "https://arxiv.org/abs/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "Authors、Submission history",
+          "summary": "核对论文题名、作者和预印本提交时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "inclusion_reason": "按观察尺度选择锚点层级。",
+      "related_method_ids": [
+        "seed"
+      ],
+      "route_status": "new_branch"
+    }
+  ],
+  "surveys": [],
+  "edges": [
+    {
+      "id": "3dgs-seed",
+      "source": "3dgs",
+      "target": "seed",
+      "type": "extension",
+      "description": "逐个优化高斯 → 从锚点解码高斯",
+      "basis": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+      "claim_basis": "fact",
+      "confidence": null,
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3，图 2",
+          "summary": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "seed-hac",
+      "source": "seed",
+      "target": "hac",
+      "type": "direct",
+      "description": "锚点特征 → 上下文熵编码",
+      "basis": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+      "claim_basis": "fact",
+      "confidence": null,
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "图 2、§3.2–3.3",
+          "summary": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "seed-octree",
+      "source": "seed",
+      "target": "octree",
+      "type": "extension",
+      "description": "锚点 → 八叉树层级",
+      "basis": "Octree-GS 沿用锚点设计，按观察距离选择层级。论文还测试了其他基元，这里只追踪其 Scaffold-GS 版本。",
+      "claim_basis": "fact",
+      "confidence": null,
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§IV-A.1、§V-A.4",
+          "summary": "Octree-GS 沿用锚点设计，按观察距离选择层级。论文还测试了其他基元，这里只追踪其 Scaffold-GS 版本。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "3dgs-sogs",
+      "source": "3dgs",
+      "target": "sogs",
+      "type": "extension",
+      "description": "自由高斯 → 二维属性网格",
+      "basis": "SOGS 保留 3DGS 的高斯增删和光栅化流程，新增属性排序和平滑约束，以便图像压缩。",
+      "claim_basis": "fact",
+      "confidence": null,
+      "verification": "verified",
+      "evidence": [
+        {
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.4、§4",
+          "summary": "SOGS 保留 3DGS 的高斯增删和光栅化流程，新增属性排序和平滑约束，以便图像压缩。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    }
+  ],
+  "research_tracks": [],
+  "groups": [
+    {
+      "id": "line",
+      "name": "锚点表示",
+      "definition": "从逐个存储高斯到锚点解码。",
+      "rationale": "追查 Scaffold-GS 的表示来源。"
+    },
+    {
+      "id": "compression",
+      "name": "场景压缩",
+      "definition": "减少属性存储量。",
+      "rationale": "比较锚点熵编码与独立的二维网格路线。"
+    },
+    {
+      "id": "levels",
+      "name": "多尺度渲染",
+      "definition": "按视距选择高斯层级。",
+      "rationale": "考察锚点表示如何适应尺度变化。"
+    }
+  ],
+  "methods": [
+    {
+      "id": "3dgs",
+      "name": "3DGS",
+      "paper_ids": [
+        "3dgs-paper"
+      ],
+      "group_ids": [
+        "line"
+      ],
+      "primary_group": "line",
+      "tags": [],
+      "aliases": [],
+      "modules": [],
+      "classification_basis": "用显式三维高斯表示辐射场。",
+      "verification": "verified",
+      "reproduction": {
+        "summary": "单张 A6000 训练一个场景平均约 42 分钟。九个场景各跑一次，约需 6.23 卡时。",
+        "training": [
+          {
+            "name": "Mip-NeRF 360 · 三万步",
+            "gpus": 1,
+            "hardware": "A6000",
+            "minutes": 41.55,
+            "runs": 9,
+            "basis": "论文 §7.2，表 1、表 4"
+          }
+        ],
+        "inference": [
+          {
+            "name": "新视角渲染",
+            "hardware": "A6000",
+            "throughput": "平均 134 帧/秒",
+            "basis": "表 1"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "Mip-NeRF 360",
+            "used": "九个场景",
+            "basis": "§7.2"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "openness": "restricted",
+          "url": "https://github.com/graphdeco-inria/gaussian-splatting",
+          "url_status": "verified",
+          "stars": 24839,
+          "checked_at": "2026-12-29",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载（14 GB）",
+          "license": "仅限非商业研究与评估",
+          "license_url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md"
+        }
+      },
+      "problem": "如何从多视角照片重建场景，并实时渲染新的视角？",
+      "mechanism": "用稀疏点初始化三维高斯，交替优化属性和增删高斯，再按图块排序、混合颜色。",
+      "contributions": "在 Mip-NeRF 360 的九个场景上，三万步模型平均每秒渲染 134 帧。",
+      "limitations": "相机覆盖不足的区域仍有伪影。大场景训练时，峰值显存可能超过 20 GB。",
+      "evidence": [
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4–6",
+          "summary": "用稀疏点初始化三维高斯，交替优化属性和增删高斯，再按图块排序、混合颜色。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7.2，表 1、表 4",
+          "summary": "在 Mip-NeRF 360 的九个场景上，三万步模型平均每秒渲染 134 帧。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7.4",
+          "summary": "相机覆盖不足的区域仍有伪影。大场景训练时，峰值显存可能超过 20 GB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/graphdeco-inria/gaussian-splatting",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2308.04079",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§7.2，表 1、表 4",
+          "summary": "A6000 上九个场景的平均训练时间为 41 分 33 秒。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "milestone": {
+        "kind": "field",
+        "paper_id": "3dgs-paper",
+        "scope": "3D Gaussian Splatting 研究领域",
+        "reason": "3DGS 将可学习高斯、密度控制和分块光栅化结合起来，2DGS 和 Scaffold-GS 分别将它用于表面重建和结构化表示。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2308.04079",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§2、§4–6",
+            "summary": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://www.merl.com/publications/TR2001-27",
+            "source_type": "primary_paper",
+            "access_level": "abstract",
+            "locator": "摘要",
+            "summary": "早期 EWA 已用椭圆高斯核进行体渲染。此处只标注从多视图学习高斯辐射场的路线。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "EWA Volume Splatting"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2401.03890v1",
+            "source_type": "survey",
+            "access_level": "full_text",
+            "locator": "§I、§III–IV",
+            "summary": "综述将该框架与后续场景建模、定位和生成研究联系起来。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "context",
+            "title": "A Survey on 3D Gaussian Splatting"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2403.17888v1#S6.SS1",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§6.1",
+            "summary": "独立团队在 3DGS 框架中扩展渲染器。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "2D Gaussian Splatting for Geometrically Accurate Radiance Fields"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2312.00109",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.3",
+            "summary": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering"
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed",
+      "name": "Scaffold-GS",
+      "paper_ids": [
+        "seed-paper"
+      ],
+      "group_ids": [
+        "line"
+      ],
+      "primary_group": "line",
+      "tags": [],
+      "aliases": [],
+      "modules": [],
+      "classification_basis": "按视角解码锚点以减少高斯存储量。",
+      "verification": "verified",
+      "reproduction": {
+        "summary": "原作每个场景训练三万步。HAC 团队在单张 RTX 4090 上复测，BungeeNeRF 的训练用时为 15.1 分钟。",
+        "training": [
+          {
+            "name": "BungeeNeRF · HAC 的对照实验",
+            "hardware": "RTX 4090",
+            "gpus": 1,
+            "minutes": 15.1,
+            "basis": "HAC §4.1、§4.5，独立团队的基线数据"
+          }
+        ],
+        "inference": [
+          {
+            "name": "Mip-NeRF 360",
+            "throughput": "平均 102 帧/秒",
+            "basis": "原作表 2，七个场景"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "原作评测集",
+            "used": "共 27 个场景，其中 Mip-NeRF 360 取七个，BungeeNeRF 取六个",
+            "basis": "原作 §4.1"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/city-super/Scaffold-GS",
+          "url_status": "verified",
+          "stars": 1301,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/city-super/Scaffold-GS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      },
+      "problem": "怎样减少重复存储的高斯，同时保留不同观察距离下的细节？",
+      "mechanism": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+      "contributions": "在论文选取的七个 Mip-NeRF 360 场景中，平均存储量从 693 MB 降至 156 MB，渲染速度从每秒 97 帧提高到 102 帧。",
+      "limitations": "大面积无纹理区域难以得到足够的初始点。点云过于稀疏时，后续增补锚点仍难以恢复细节。",
+      "evidence": [
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3，图 2",
+          "summary": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 2、§4.1",
+          "summary": "在论文选取的七个 Mip-NeRF 360 场景中，平均存储量从 693 MB 降至 156 MB，渲染速度从每秒 97 帧提高到 102 帧。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.4",
+          "summary": "大面积无纹理区域难以得到足够的初始点。点云过于稀疏时，后续增补锚点仍难以恢复细节。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/city-super/Scaffold-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://city-super.github.io/scaffold-gs/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/city-super/Scaffold-GS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、表 2",
+          "summary": "原文按 27 个场景评测，训练三万步。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、§4.5",
+          "summary": "HAC 在单张 RTX 4090 上报告了 Scaffold-GS 基线训练时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ],
+      "milestone": {
+        "kind": "branch",
+        "scope": "锚点驱动的视角自适应高斯",
+        "reason": "Scaffold-GS 用锚点按视角生成高斯，HAC 再利用锚点之间的关联压缩模型。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2312.00109",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.2–3.3",
+            "summary": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2308.04079",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4–6",
+            "summary": "用稀疏点初始化三维高斯，交替优化属性和增删高斯，再按图块排序、混合颜色。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2403.14530",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "图 2、§3.2–3.3",
+            "summary": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "HAC: Hash-grid Assisted Context for 3D Gaussian Splatting Compression"
+          }
+        ],
+        "paper_id": "seed-paper"
+      }
+    },
+    {
+      "id": "sogs",
+      "name": "SOGS",
+      "paper_ids": [
+        "sogs-paper"
+      ],
+      "group_ids": [
+        "compression"
+      ],
+      "primary_group": "compression",
+      "tags": [],
+      "aliases": [],
+      "modules": [],
+      "classification_basis": "用二维网格排列高斯属性以便压缩。",
+      "verification": "verified",
+      "reproduction": {
+        "summary": "论文报告每个场景训练约 10 至 30 分钟。",
+        "training": [
+          {
+            "name": "单场景",
+            "note": "10 至 30 分钟",
+            "basis": "§4，表 1 后的讨论"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/fraunhoferhhi/Self-Organizing-Gaussians",
+          "url_status": "verified",
+          "stars": 405,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/fraunhoferhhi/Self-Organizing-Gaussians/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      },
+      "problem": "怎样让常用图像编码器压缩无序的高斯属性？",
+      "mechanism": "把属性相近的高斯排在二维网格的邻近位置，训练时约束网格平滑性，最后分通道量化和编码。",
+      "contributions": "在 Deep Blending 上，保留球谐系数时，平均存储量从 699 MB 降至 16.8 MB。",
+      "limitations": "周期性排序和计算邻域损失会增加开销。论文实验中，高斯数量减少抵消了部分开销。",
+      "evidence": [
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.4",
+          "summary": "把属性相近的高斯排在二维网格的邻近位置，训练时约束网格平滑性，最后分通道量化和编码。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4，表 1",
+          "summary": "在 Deep Blending 上，保留球谐系数时，平均存储量从 699 MB 降至 16.8 MB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4，表 1 后的讨论",
+          "summary": "周期性排序和计算邻域损失会增加开销。论文实验中，高斯数量减少抵消了部分开销。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/fraunhoferhhi/Self-Organizing-Gaussians",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://fraunhoferhhi.github.io/Self-Organizing-Gaussians/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/fraunhoferhhi/Self-Organizing-Gaussians/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4",
+          "summary": "作者报告单场景训练 10 至 30 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "hac",
+      "name": "HAC",
+      "paper_ids": [
+        "hac-paper"
+      ],
+      "group_ids": [
+        "compression"
+      ],
+      "primary_group": "compression",
+      "tags": [],
+      "aliases": [],
+      "modules": [],
+      "classification_basis": "对锚点属性做上下文熵编码。",
+      "verification": "verified",
+      "reproduction": {
+        "summary": "在单张 RTX 4090 上，BungeeNeRF 训练用时 27.6 分钟，同组 Scaffold-GS 用时 15.1 分钟。",
+        "training": [
+          {
+            "name": "BungeeNeRF",
+            "hardware": "RTX 4090",
+            "gpus": 1,
+            "minutes": 27.6,
+            "basis": "§4.1、§4.5"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/YihangChen-ee/HAC",
+          "url_status": "verified",
+          "stars": 342,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/YihangChen-ee/HAC/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开"
+        }
+      },
+      "problem": "怎样压缩相邻锚点中重复存储的信息？",
+      "mechanism": "用锚点坐标查询哈希网格，以邻域特征预测锚点属性的概率分布，再对量化后的属性做熵编码。",
+      "contributions": "在 Mip-NeRF 360 上，低码率模型将 Scaffold-GS 的平均存储量从 253.9 MB 降到 15.26 MB，PSNR 从 27.50 dB 变为 27.53 dB。",
+      "limitations": "额外的概率模型增加训练时间。在 BungeeNeRF 上，论文报告的训练用时从 15.1 分钟增至 27.6 分钟。",
+      "evidence": [
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "图 2、§3.2–3.4",
+          "summary": "用锚点坐标查询哈希网格，以邻域特征预测锚点属性的概率分布，再对量化后的属性做熵编码。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 1",
+          "summary": "在 Mip-NeRF 360 上，低码率模型将 Scaffold-GS 的平均存储量从 253.9 MB 降到 15.26 MB，PSNR 从 27.50 dB 变为 27.53 dB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.5",
+          "summary": "额外的概率模型增加训练时间。在 BungeeNeRF 上，论文报告的训练用时从 15.1 分钟增至 27.6 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/YihangChen-ee/HAC",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://arxiv.org/abs/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "摘要中的代码链接",
+          "summary": "作者在摘要中给出实现仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "论文摘要"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/YihangChen-ee/HAC/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、§4.5",
+          "summary": "单张 RTX 4090 上，BungeeNeRF 训练用时 27.6 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    },
+    {
+      "id": "octree",
+      "name": "Octree-GS",
+      "paper_ids": [
+        "octree-paper"
+      ],
+      "group_ids": [
+        "levels"
+      ],
+      "primary_group": "levels",
+      "tags": [],
+      "aliases": [],
+      "modules": [],
+      "classification_basis": "按观察尺度选择锚点层级。",
+      "verification": "verified",
+      "reproduction": {
+        "summary": "作者使用单张 A100 80 GB。小场景训练四万步，大场景十万步。",
+        "training": [
+          {
+            "name": "分层锚点训练",
+            "hardware": "A100 80 GB",
+            "gpus": 1,
+            "note": "图像存放在主机内存。80 GB 是测试显卡容量。",
+            "basis": "§V-A.5"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/city-super/Octree-GS",
+          "url_status": "verified",
+          "stars": 868,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/city-super/Octree-GS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      },
+      "problem": "相机拉远时，怎样避免同时绘制大量远处细节？",
+      "mechanism": "把锚点按八叉树分层，根据观察距离选用相应层级。训练时逐步启用更细的层级。",
+      "contributions": "在 BungeeNeRF 最远一档视角下，Scaffold-GS 版的平均渲染高斯数从 387.6 万降至 216.7 万。",
+      "limitations": "各层锚点的分配和训练启用时间需要调参，重建仍依赖准确的相机位姿。",
+      "evidence": [
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§IV-A–C、§V-A.4",
+          "summary": "把锚点按八叉树分层，根据观察距离选用相应层级。训练时逐步启用更细的层级。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 IV",
+          "summary": "在 BungeeNeRF 最远一档视角下，Scaffold-GS 版的平均渲染高斯数从 387.6 万降至 216.7 万。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§VI",
+          "summary": "各层锚点的分配和训练启用时间需要调参，重建仍依赖准确的相机位姿。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/city-super/Octree-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://city-super.github.io/octree-gs/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/city-super/Octree-GS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§V-A.5",
+          "summary": "单张 A100 80 GB，小场景四万步，大场景十万步。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        }
+      ]
+    }
+  ]
+}

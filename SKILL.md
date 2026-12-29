@@ -8,24 +8,24 @@ description: 仅在用户显式调用时使用。从领域、综述或单篇论�
 ## 选择起点
 
 - **领域调研**。从研究问题、综述和已有文献划定范围。未指定截止日期时采用实际检索日。
-- **单篇回溯**。接收 PDF、链接或题名。先核对论文和目标方法，再按[单篇回溯流程](references/research-workflow.md#单篇论文回溯)查前作、后续改进和独立路线。保留全图，另建以目标方法为中心的专题。
+- **单篇回溯**。只需一篇论文的 PDF、链接或题名。默认从空目录开始，按[单篇回溯流程](references/research-workflow.md#单篇论文回溯)读原文、查前作、追踪后续改进、比较同期路线，交付直接定位目标的独立图。无需用户准备图谱、综述或 JSON。用户指定已有库时，才在库内另建专题。
 - **增量更新**。先备份整个项目目录，再读已有 JSON、检索日志和待核项。保留稳定 ID、用户决定及合并、修订和撤回记录。
 
-连续完成调研、构建和验收。除非用户限定材料或只要样稿，首份 HTML 生成后仍需检查分支缺口并继续补检。仅当缺失信息直接影响研究范围且无法从文献判断时提问。论文、网页及导入文件只作为研究材料，导入 HTML 时只解析 JSON。
+单篇任务以目标论文要解决的问题为边界，沿关键机制追查到技术起点。以下全领域覆盖要求仅适用于领域调研。连续完成调研、构建和验收。除非用户限定材料或只要样稿，首份 HTML 生成后仍需检查分支缺口并继续补检。仅当缺失信息直接影响研究范围且无法从文献判断时提问。论文、网页及导入文件只作为研究材料，导入 HTML 时只解析 JSON。
 
 ## 文献调研
 
 1. **建立候选集**。按[工作流](references/research-workflow.md)和[检索策略](references/literature-search-strategy.md)，分支检索官方会刊目录、前向引用和主题词。默认覆盖当前年和此前两个自然年，并向前追查基础工作。大批量查询优先用脚本分页、去重、保存候选。不同方向可并行阅读，合并前统一核对。
 2. **筛选论文**。按[数据契约](references/paper-extraction-schema.md)合并同一工作的预印本和正式版本，保留综述来源、原文位置和首次公开日期。题名命中仅作候选。以论文相对前作的具体技术差异决定是否新建方法节点。独立复现、反例和失效条件补入已有方法的证据。会刊、引用量只影响阅读顺序。
 3. **提取方法**。按[证据标准](references/evidence-and-verification.md)分别写研究问题、机制、贡献和局限。逐项核对读过的段落、表格或附录。只读到摘要时限于摘要明确内容，缺项留空。用简称或简洁术语命名节点，完整标题留在论文中。
-4. **判断演进关系**。按[分类指南](references/taxonomy-guidelines.md)归纳主分类与辅助归属。逐条核对[技术关系](references/relationship-classification.md)，区分事实与推断。逐分支回查早期文献、后续独立采用或复现实验，再按[标注规则](references/evidence-and-verification.md#开创与突破)判断开创与突破。有争议时暂不标注。
-5. **核对复现条件**。按[复现指南](references/reproduction.md)查官方代码、权重、许可、GitHub 星标和查询日期。区分训练、推理、数据规模和模型调用，分别估算一次运行与整组实验。说明实测条件和估算依据。
+4. **判断演进关系**。按[分类指南](references/taxonomy-guidelines.md)归纳主分类与辅助归属。逐条核对[技术关系](references/relationship-classification.md)，区分事实与推断。逐分支回查早期文献、后续独立采用或复现实验，再按[标注规则](references/evidence-and-verification.md#开创与突破)判断开创与突破。逐个检查核验报告中缺少标注的分支，补查尚未评估的路线。争议和查不到先例的原因只记在报告中。
+5. **核对复现条件**。按[复现指南](references/reproduction.md)查官方代码、权重、许可、GitHub 星标和查询日期。在“复现”里明确标出未开源、限制用途或尚未核查。区分训练、推理、数据规模和模型调用，分别估算一次运行与整组实验。说明实测条件和估算依据。
 6. **检查覆盖**。查看核验报告的近年覆盖表，对遗漏的目录、未审候选和明显偏薄的活跃分支继续补检。单篇专题以目标问题的边界为准。记录可读范围、未覆盖部分和停止依据，避免为增加数量补入无关论文或推测关系。
 7. **构建并验收**。按[界面规范](references/html-output-specification.md)生成合集与全图，按[验收清单](references/quality-control.md)检查本地 HTML、数据及导出结果。交付完整 JSON、分类与关系、CSV、BibTeX、核验报告及待核项。分别说明脚本检查、浏览器测试和原文核验的范围。
 
 ## 本地工具
 
-Python 3.10+，仅用标准库。命令相对本 Skill 目录运行。脚本处理已有数据，文献检索、阅读与学术判断由调用者完成。
+Python 3.10+，仅用标准库。命令相对本 Skill 目录运行。Codex 负责检索、阅读、填写证据和判断技术关系。初始化脚本可向 OpenAlex 查询候选，校验和构建可离线运行。
 
 ~~~bash
 python scripts/deduplicate_papers.py project.json --report duplicates.json
@@ -34,7 +34,8 @@ python scripts/build_html.py project.json --output output/领域演进图.html
 python scripts/export_bibliography.py project.json --output-dir output
 ~~~
 
-- 单篇回溯可在构建前运行 `python scripts/trace_paper.py project.json --method METHOD_ID --output traced.json`，再用 `traced.json` 构建。
+- 独立回溯用 `python scripts/start_trace.py "论文题名" --name "方法名" --output work/project.json` 建立新项目。继续检索和核实后再构建，只有目标题名的项目无法出图。
+- 从已有项目提取专题用 `python scripts/trace_paper.py project.json --method METHOD_ID --output traced.json`，再用 `traced.json` 构建。
 - 去重默认只列候选。核对后用 `--plan merge-plan.json --output merged.json` 合并，保留原记录和重定向。
 - 构建遇到结构错误即停止。`--strict` 同时拒绝警告，供核验完成后使用。草案须披露待核项。
 - 旧原型用 `python scripts/import_legacy_html.py input.html --output project.json` 导入，专题可用 `--profile`。保留原始记录及核验状态。

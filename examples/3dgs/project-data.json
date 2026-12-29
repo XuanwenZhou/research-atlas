@@ -10,12 +10,12 @@
         "George Drettakis"
       ],
       "url": "https://arxiv.org/abs/2308.04079",
-      "doi": null,
+      "doi": "10.1145/3592433",
       "arxiv_id": "2308.04079",
       "first_public_date": "2023-07-26",
       "publication_date": "2023-07-26",
-      "venue": null,
-      "publication_status": "unknown",
+      "venue": "ACM Transactions on Graphics",
+      "publication_status": "published",
       "date_basis": "已核验 ACM TOG 2023-07-26 在线出版，早于 arXiv v1（2023-08-08）。",
       "verification": "pending",
       "provenance": [
@@ -181,6 +181,17 @@
           "access_level": "legacy_import",
           "locator": "method-1",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "first_public_date",
+          "url": "https://api.crossref.org/works/10.1145/3592433",
+          "source_type": "publisher",
+          "access_level": "metadata",
+          "locator": "published-online",
+          "summary": "Crossref 收录的在线出版日期为 2023 年 7 月 26 日，早于预印本。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "Crossref"
         }
       ],
       "legacy": {
@@ -5241,7 +5252,15 @@
     {
       "id": "paper-method-59",
       "title": "PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics",
-      "authors": [],
+      "authors": [
+        "Tianyi Xie",
+        "Zeshun Zong",
+        "Yuxing Qiu",
+        "Xuan Li",
+        "Yutao Feng",
+        "Yin Yang",
+        "Chenfanfu Jiang"
+      ],
       "url": "https://arxiv.org/abs/2311.12198",
       "doi": null,
       "arxiv_id": "2311.12198",
@@ -5358,6 +5377,16 @@
           "access_level": "legacy_import",
           "locator": "method-59",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "authors",
+          "url": "https://arxiv.org/pdf/2311.12198",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "首页署名",
+          "summary": "核对原文作者及署名顺序。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -25719,7 +25748,14 @@
     {
       "id": "paper-method-tosi-33",
       "title": "NeRF: Representing scenes as neural radiance fields for view synthesis",
-      "authors": [],
+      "authors": [
+        "Ben Mildenhall",
+        "Pratul P. Srinivasan",
+        "Matthew Tancik",
+        "Jonathan T. Barron",
+        "Ravi Ramamoorthi",
+        "Ren Ng"
+      ],
       "url": "https://arxiv.org/abs/2003.08934",
       "doi": null,
       "arxiv_id": "2003.08934",
@@ -25748,6 +25784,16 @@
           "access_level": "legacy_import",
           "locator": "method-tosi-33",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "authors",
+          "url": "https://arxiv.org/pdf/2003.08934",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "首页署名",
+          "summary": "核对原文作者及署名顺序。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -32626,7 +32672,7 @@
       "limitations": "相机覆盖不足的区域仍有伪影。大场景训练时，原型的峰值显存可能超过 20 GB。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
+      "classification_basis": "用显式三维高斯表示辐射场。",
       "verification": "partial",
       "provenance": [
         {
@@ -32857,10 +32903,10 @@
         }
       ],
       "milestone": {
-        "kind": "branch",
+        "kind": "field",
         "paper_id": "paper-method-1",
-        "scope": "实时高斯辐射场",
-        "reason": "3DGS 将可学习的三维高斯、密度控制和分块光栅化结合起来，2DGS 随后沿用这一框架重建表面。",
+        "scope": "3D Gaussian Splatting 研究领域",
+        "reason": "3DGS 将可学习高斯、密度控制和分块光栅化结合起来，2DGS 和 Scaffold-GS 分别将它用于表面重建和结构化表示。",
         "verification": "verified",
         "evidence": [
           {
@@ -32872,7 +32918,8 @@
             "summary": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
             "checked_at": "2026-12-29",
             "url_status": "verified",
-            "role": "origin"
+            "role": "origin",
+            "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering"
           },
           {
             "field": "milestone",
@@ -32907,7 +32954,20 @@
             "summary": "独立团队在 3DGS 框架中扩展渲染器。",
             "checked_at": "2026-12-29",
             "url_status": "verified",
-            "role": "adoption"
+            "role": "adoption",
+            "title": "2D Gaussian Splatting for Geometrically Accurate Radiance Fields"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2312.00109",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.3",
+            "summary": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering"
           }
         ]
       },
@@ -32922,7 +32982,8 @@
           "inference": "已公开",
           "weights": "可下载（14 GB）",
           "license": "仅限非商业研究与评估",
-          "license_url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md"
+          "license_url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md",
+          "openness": "restricted"
         },
         "summary": "单张 A6000 训练 Mip-NeRF 360 的一个场景平均用时 41 分 33 秒。按九个场景各训练一次估算，约需 6.23 卡时。",
         "training": [
@@ -33165,8 +33226,45 @@
           "access_level": "legacy_import",
           "locator": "method-3",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/UCDvision/compact3d",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/UCDvision/compact3d/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/UCDvision/compact3d",
+          "url_status": "verified",
+          "stars": 227,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/UCDvision/compact3d/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-4",
@@ -33355,8 +33453,44 @@
           "access_level": "legacy_import",
           "locator": "method-5",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/Sharath-girish/efficientgaussian",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/Sharath-girish/efficientgaussian/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/Sharath-girish/efficientgaussian",
+          "url_status": "verified",
+          "stars": 178,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/Sharath-girish/efficientgaussian/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-6",
@@ -33377,16 +33511,16 @@
         "属性扩展",
         "其他表示"
       ],
-      "problem": "高斯数量庞大、表示无结构、难以有效分配细节",
-      "mechanism": "用锚点携带局部特征，按视角动态解码邻近高斯的形状、透明度和颜色；依据场景复杂度调整锚点。",
-      "contributions": null,
+      "problem": "怎样减少重复存储的高斯，同时保留不同观察距离下的细节？",
+      "mechanism": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+      "contributions": "在论文选取的七个 Mip-NeRF 360 场景中，平均存储量从 693 MB 降至 156 MB，渲染速度从每秒 97 帧提高到 102 帧。",
       "value": "由逐个存储独立高斯属性转向结构化锚点生成，为后续层级表示和压缩提供基础。",
       "scenarios": null,
-      "limitations": "结构更复杂，训练和推理可能增加特征解码开销。",
+      "limitations": "大面积无纹理区域难以得到足够的初始点。点云过于稀疏时，后续增补锚点仍难以恢复细节。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "按视角解码锚点以减少高斯存储量。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -33494,8 +33628,174 @@
           "access_level": "legacy_import",
           "locator": "method-6",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3，图 2",
+          "summary": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 2、§4.1",
+          "summary": "在论文选取的七个 Mip-NeRF 360 场景中，平均存储量从 693 MB 降至 156 MB，渲染速度从每秒 97 帧提高到 102 帧。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.4",
+          "summary": "大面积无纹理区域难以得到足够的初始点。点云过于稀疏时，后续增补锚点仍难以恢复细节。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/city-super/Scaffold-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://city-super.github.io/scaffold-gs/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/city-super/Scaffold-GS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、表 2",
+          "summary": "原文按 27 个场景评测，训练三万步。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、§4.5",
+          "summary": "HAC 在单张 RTX 4090 上报告了 Scaffold-GS 基线训练时间。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "summary": "原作每个场景训练三万步。HAC 团队在单张 RTX 4090 上复测，BungeeNeRF 的训练用时为 15.1 分钟。",
+        "training": [
+          {
+            "name": "BungeeNeRF · HAC 的对照实验",
+            "hardware": "RTX 4090",
+            "gpus": 1,
+            "minutes": 15.1,
+            "basis": "HAC §4.1、§4.5，独立团队的基线数据"
+          }
+        ],
+        "inference": [
+          {
+            "name": "Mip-NeRF 360",
+            "throughput": "平均 102 帧/秒",
+            "basis": "原作表 2，七个场景"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "原作评测集",
+            "used": "共 27 个场景，其中 Mip-NeRF 360 取七个，BungeeNeRF 取六个",
+            "basis": "原作 §4.1"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/city-super/Scaffold-GS",
+          "url_status": "verified",
+          "stars": 1301,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/city-super/Scaffold-GS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      },
+      "milestone": {
+        "kind": "branch",
+        "scope": "锚点驱动的视角自适应高斯",
+        "reason": "Scaffold-GS 用锚点按视角生成高斯，HAC 再利用锚点之间的关联压缩模型。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2312.00109",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.2–3.3",
+            "summary": "把稀疏点组织为锚点。每个可见锚点根据观察方向和距离，预测邻近高斯的形状、颜色和透明度。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "Scaffold-GS: Structured 3D Gaussians for View-Adaptive Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2308.04079",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4–6",
+            "summary": "用稀疏点初始化三维高斯，交替优化属性和增删高斯，再按图块排序、混合颜色。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2403.14530",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "图 2、§3.2–3.3",
+            "summary": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "HAC: Hash-grid Assisted Context for 3D Gaussian Splatting Compression"
+          }
+        ],
+        "paper_id": "paper-method-6"
+      }
     },
     {
       "id": "method-7",
@@ -33515,16 +33815,16 @@
         "属性扩展",
         "后处理"
       ],
-      "problem": "无序高斯集合不利于利用规则空间结构进行压缩。",
-      "mechanism": "将高斯组织到自组织的规则网格中，利用网格结构获得紧凑场景表示；代表对基元排列方式的改造。",
-      "contributions": null,
+      "problem": "怎样让常用图像编码器压缩无序的高斯属性？",
+      "mechanism": "把属性相近的高斯排在二维网格的邻近位置，训练时约束网格平滑性，最后分通道量化和编码。",
+      "contributions": "在 Deep Blending 上，保留球谐系数时，平均存储量从 699 MB 降至 16.8 MB。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": "周期性排序和计算邻域损失会增加开销。论文实验中，高斯数量减少抵消了部分开销。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "用二维网格排列高斯属性以便压缩。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "wu",
@@ -33568,8 +33868,104 @@
           "access_level": "legacy_import",
           "locator": "method-7",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.4",
+          "summary": "把属性相近的高斯排在二维网格的邻近位置，训练时约束网格平滑性，最后分通道量化和编码。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4，表 1",
+          "summary": "在 Deep Blending 上，保留球谐系数时，平均存储量从 699 MB 降至 16.8 MB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4，表 1 后的讨论",
+          "summary": "周期性排序和计算邻域损失会增加开销。论文实验中，高斯数量减少抵消了部分开销。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/fraunhoferhhi/Self-Organizing-Gaussians",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://fraunhoferhhi.github.io/Self-Organizing-Gaussians/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/fraunhoferhhi/Self-Organizing-Gaussians/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2312.13299",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4",
+          "summary": "作者报告单场景训练 10 至 30 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "summary": "论文报告每个场景训练约 10 至 30 分钟。",
+        "training": [
+          {
+            "name": "单场景",
+            "note": "10 至 30 分钟",
+            "basis": "§4，表 1 后的讨论"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/fraunhoferhhi/Self-Organizing-Gaussians",
+          "url_status": "verified",
+          "stars": 405,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/fraunhoferhhi/Self-Organizing-Gaussians/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-8",
@@ -33672,16 +34068,16 @@
         "后处理",
         "其他表示"
       ],
-      "problem": "高斯属性的空间冗余导致较大模型体积",
-      "mechanism": "使用锚点特征、空间上下文与哈希网格辅助预测量化属性的概率，实现熵编码压缩。",
-      "contributions": null,
+      "problem": "怎样压缩相邻锚点中重复存储的信息？",
+      "mechanism": "用锚点坐标查询哈希网格，以邻域特征预测锚点属性的概率分布，再对量化后的属性做熵编码。",
+      "contributions": "在 Mip-NeRF 360 上，低码率模型将 Scaffold-GS 的平均存储量从 253.9 MB 降到 15.26 MB，PSNR 从 27.50 dB 变为 27.53 dB。",
       "value": "沿 Scaffold-GS 的结构化属性生成路线，引入上下文感知压缩。",
       "scenarios": null,
-      "limitations": "高压缩率可能换取额外编码开销或轻微渲染质量损失。",
+      "limitations": "额外的概率模型增加训练时间。在 BungeeNeRF 上，论文报告的训练用时从 15.1 分钟增至 27.6 分钟。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "对锚点属性做上下文熵编码。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "wu",
@@ -33733,8 +34129,104 @@
           "access_level": "legacy_import",
           "locator": "method-9",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "图 2、§3.2–3.4",
+          "summary": "用锚点坐标查询哈希网格，以邻域特征预测锚点属性的概率分布，再对量化后的属性做熵编码。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 1",
+          "summary": "在 Mip-NeRF 360 上，低码率模型将 Scaffold-GS 的平均存储量从 253.9 MB 降到 15.26 MB，PSNR 从 27.50 dB 变为 27.53 dB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.5",
+          "summary": "额外的概率模型增加训练时间。在 BungeeNeRF 上，论文报告的训练用时从 15.1 分钟增至 27.6 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/YihangChen-ee/HAC",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://arxiv.org/abs/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "abstract",
+          "locator": "摘要中的代码链接",
+          "summary": "作者在摘要中给出实现仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "论文摘要"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/YihangChen-ee/HAC/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、§4.5",
+          "summary": "单张 RTX 4090 上，BungeeNeRF 训练用时 27.6 分钟。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "summary": "在单张 RTX 4090 上，BungeeNeRF 训练用时 27.6 分钟，同组 Scaffold-GS 用时 15.1 分钟。",
+        "training": [
+          {
+            "name": "BungeeNeRF",
+            "hardware": "RTX 4090",
+            "gpus": 1,
+            "minutes": 27.6,
+            "basis": "§4.1、§4.5"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/YihangChen-ee/HAC",
+          "url_status": "verified",
+          "stars": 342,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/YihangChen-ee/HAC/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开"
+        }
+      }
     },
     {
       "id": "method-10",
@@ -33819,16 +34311,16 @@
       "modules": [
         "其他表示"
       ],
-      "problem": "大场景尺度跨度大，同一精度的高斯处理低效",
-      "mechanism": "在锚点结构中引入八叉树和层级细节 LOD，根据相机距离与目标分辨率选择不同层级。",
-      "contributions": null,
+      "problem": "相机拉远时，怎样避免同时绘制大量远处细节？",
+      "mechanism": "把锚点按八叉树分层，根据观察距离选用相应层级。训练时逐步启用更细的层级。",
+      "contributions": "在 BungeeNeRF 最远一档视角下，Scaffold-GS 版的平均渲染高斯数从 387.6 万降至 216.7 万。",
       "value": "沿 Scaffold-GS 的锚点路线增加层级空间组织。",
       "scenarios": null,
-      "limitations": "层级切换及较远距离视角下的细节保留仍需平衡。",
+      "limitations": "各层锚点的分配和训练启用时间需要调参，重建仍依赖准确的相机位姿。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "按观察尺度选择锚点层级。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -33872,8 +34364,105 @@
           "access_level": "legacy_import",
           "locator": "method-11",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§IV-A–C、§V-A.4",
+          "summary": "把锚点按八叉树分层，根据观察距离选用相应层级。训练时逐步启用更细的层级。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 IV",
+          "summary": "在 BungeeNeRF 最远一档视角下，Scaffold-GS 版的平均渲染高斯数从 387.6 万降至 216.7 万。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§VI",
+          "summary": "各层锚点的分配和训练启用时间需要调参，重建仍依赖准确的相机位姿。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/city-super/Octree-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://city-super.github.io/octree-gs/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/city-super/Octree-GS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§V-A.5",
+          "summary": "单张 A100 80 GB，小场景四万步，大场景十万步。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "summary": "作者使用单张 A100 80 GB。小场景训练四万步，大场景十万步。",
+        "training": [
+          {
+            "name": "分层锚点训练",
+            "hardware": "A100 80 GB",
+            "gpus": 1,
+            "note": "图像存放在主机内存。80 GB 是测试显卡容量。",
+            "basis": "§V-A.5"
+          }
+        ],
+        "code": {
+          "status": "official",
+          "url": "https://github.com/city-super/Octree-GS",
+          "url_status": "verified",
+          "stars": 868,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/city-super/Octree-GS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-12",
@@ -34068,8 +34657,55 @@
           "access_level": "legacy_import",
           "locator": "method-14",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/autonomousvision/mip-splatting",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://niujinshuchong.github.io/mip-splatting/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/autonomousvision/mip-splatting/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/autonomousvision/mip-splatting",
+          "url_status": "verified",
+          "stars": 1499,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/autonomousvision/mip-splatting/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-15",
@@ -34158,8 +34794,44 @@
           "access_level": "legacy_import",
           "locator": "method-15",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/JokerYan/MS-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/JokerYan/MS-GS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/JokerYan/MS-GS",
+          "url_status": "verified",
+          "stars": 41,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/JokerYan/MS-GS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-16",
@@ -34320,8 +34992,44 @@
           "access_level": "legacy_import",
           "locator": "method-17",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/zsy1987/SA-GS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/zsy1987/SA-GS/master/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "Apache 2.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/zsy1987/SA-GS",
+          "url_status": "verified",
+          "stars": 139,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/zsy1987/SA-GS/master/LICENSE",
+          "openness": "open",
+          "license": "Apache 2.0",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-18",
@@ -36608,8 +37316,44 @@
           "access_level": "legacy_import",
           "locator": "method-49",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/ForMyCat/SparseGS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/ForMyCat/SparseGS/master/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/ForMyCat/SparseGS",
+          "url_status": "verified",
+          "stars": 234,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/ForMyCat/SparseGS/master/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-50",
@@ -37021,8 +37765,56 @@
           "access_level": "legacy_import",
           "locator": "method-55",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/JonathonLuiten/Dynamic3DGaussians",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://dynamic3dgaussians.github.io/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/JonathonLuiten/Dynamic3DGaussians/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "主体为 MIT，external.py 和光栅化依赖另受 Inria 许可限制",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/JonathonLuiten/Dynamic3DGaussians",
+          "url_status": "verified",
+          "stars": 2319,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/JonathonLuiten/Dynamic3DGaussians/main/LICENSE.md",
+          "openness": "mixed",
+          "license": "主体为 MIT，external.py 和光栅化依赖另受 Inria 许可限制",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-56",
@@ -37373,8 +38165,9 @@
       "paper_ids": [
         "paper-method-59"
       ],
-      "primary_group": "dynamic",
+      "primary_group": "physics",
       "group_ids": [
+        "physics",
         "dynamic"
       ],
       "aliases": [
@@ -37385,16 +38178,16 @@
         "属性扩展",
         "额外先验"
       ],
-      "problem": "高斯重建只有视觉外观，缺少可用于物理运动的状态与规律。",
-      "mechanism": "把高斯几何与连续体物理仿真结合，用同一组表示承担外观渲染和物理动态。",
-      "contributions": null,
+      "problem": "怎样让重建出的高斯随材料变形，并直接用于渲染？",
+      "mechanism": "用高斯同时表示外观与物质点，依据物质点法的仿真结果更新高斯中心和协方差。",
+      "contributions": "同一组高斯可用于仿真和绘制，省去仿真网格与渲染模型之间的几何转换。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": "材料参数仍由人工指定，场景变形时没有模拟阴影的变化。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "对高斯物质点进行动力学仿真，结果可用于动态场景渲染。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -37502,8 +38295,135 @@
           "access_level": "legacy_import",
           "locator": "method-59",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/XPandora/PhysGaussian",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://xpandora.github.io/PhysGaussian/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2311.12198",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.2–3.6",
+          "summary": "用高斯同时表示外观与物质点，依据物质点法的仿真结果更新高斯中心和协方差。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2311.12198",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.4–3.6",
+          "summary": "同一组高斯可用于仿真和绘制，省去仿真网格与渲染模型之间的几何转换。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2311.12198",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§5，Limitation",
+          "summary": "材料参数仍由人工指定，场景变形时没有模拟阴影的变化。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2311.12198",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1",
+          "summary": "动力学实验使用 RTX 3090。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/XPandora/PhysGaussian",
+          "url_status": "verified",
+          "stars": 1454,
+          "checked_at": "2026-12-29",
+          "openness": "unknown",
+          "weights": "可下载",
+          "note": "仓库提供物质点法仿真和示例模型。"
+        },
+        "inference": [
+          {
+            "name": "生成动力学仿真",
+            "hardware": "RTX 3090",
+            "gpus": 1,
+            "basis": "§4.1"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-59",
+        "scope": "高斯物质点仿真与渲染",
+        "reason": "PhysGaussian 让同一组高斯承担物理仿真与渲染，DreamPhysics 沿用它的高斯状态更新方式。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2311.12198",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.2–3.6",
+            "summary": "用高斯同时表示外观与物质点，依据物质点法的仿真结果更新高斯中心和协方差。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "PhysGaussian: Physics-Integrated 3D Gaussians for Generative Dynamics"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2303.05512",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.2",
+            "summary": "PAC-NeRF 已把物质点法和神经辐射场结合，仿真粒子与渲染网格间需要转换。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "PAC-NeRF: Physics Augmented Continuum Neural Radiance Fields for Geometry-Agnostic System Identification"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2406.01476",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "Material Point Method",
+            "summary": "DreamPhysics 明确沿用 PhysGaussian 随时间更新高斯位置和协方差的方法。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "DreamPhysics: Learning Physics-Based 3D Dynamics with Video Diffusion Priors"
+          }
+        ]
+      }
     },
     {
       "id": "method-60",
@@ -38039,8 +38959,42 @@
           "summary": "用可变形的平面径向核表示场景，沿不同方向调节半径，并单独控制边缘锐度。",
           "checked_at": "2026-12-29",
           "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/VAST-AI-Research/Deformable-Radial-Kernel-Splatting",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/VAST-AI-Research/Deformable-Radial-Kernel-Splatting/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/VAST-AI-Research/Deformable-Radial-Kernel-Splatting",
+          "url_status": "verified",
+          "stars": 208,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/VAST-AI-Research/Deformable-Radial-Kernel-Splatting/main/LICENSE",
+          "openness": "open",
+          "license": "MIT"
+        }
+      }
     },
     {
       "id": "method-67",
@@ -38486,16 +39440,16 @@
         "后处理",
         "其他表示"
       ],
-      "problem": "标准体高斯的几何不一定形成可提取的清晰表面。",
-      "mechanism": "用表面对齐正则化组织高斯，再提取网格并可将高斯绑定到网格，连接快速渲染与显式表面重建。",
-      "contributions": null,
+      "problem": "怎样从离散的三维高斯中提取可编辑的表面网格？",
+      "mechanism": "用正则项使高斯贴近表面，采样表面点并用泊松重建提取网格，再将新高斯绑定到三角形上。",
+      "contributions": "绑定后可联合优化网格和外观。编辑网格时，高斯会随三角形移动。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": "在 Mip-NeRF 360 上，带网格且细化一万五千步的模型平均 PSNR 为 27.27 dB，低于原始 3DGS 的 28.69 dB。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "从对齐表面的高斯提取网格。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "fei",
@@ -38645,8 +39599,150 @@
           "summary": "用表面对齐正则化组织高斯，再提取网格并可将高斯绑定到网格，连接快速渲染与显式表面重建。",
           "checked_at": "2026-12-29",
           "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/Anttwo/SuGaR",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://anttwo.github.io/sugar/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/Anttwo/SuGaR/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2311.12775",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1–4.3",
+          "summary": "用正则项使高斯贴近表面，采样表面点并用泊松重建提取网格，再将新高斯绑定到三角形上。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2311.12775",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.3",
+          "summary": "绑定后可联合优化网格和外观。编辑网格时，高斯会随三角形移动。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2311.12775",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§5.1",
+          "summary": "单张 V100 上，高斯优化约需 15 至 45 分钟，网格提取约需 5 至 10 分钟。联合细化还需几分钟到一小时。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2311.12775",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 1",
+          "summary": "在 Mip-NeRF 360 上，带网格且细化一万五千步的模型平均 PSNR 为 27.27 dB，低于原始 3DGS 的 28.69 dB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/Anttwo/SuGaR",
+          "url_status": "verified",
+          "stars": 3618,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/Anttwo/SuGaR/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        },
+        "summary": "单张 V100 上，高斯优化约需 15 至 45 分钟，网格提取约需 5 至 10 分钟。联合细化还需几分钟到一小时。",
+        "training": [
+          {
+            "name": "高斯优化与联合细化",
+            "gpus": 1,
+            "hardware": "V100 32 GB",
+            "note": "优化一万五千步，联合细化另选两千、七千或一万五千步。",
+            "basis": "§5.1"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-75",
+        "scope": "表面对齐高斯与网格联合优化",
+        "reason": "SuGaR 将高斯对齐到表面并绑定到网格，2D-SuGaR 沿用三角形绑定来优化几何和外观。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2311.12775",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4.1–4.3",
+            "summary": "用正则项使高斯贴近表面，采样表面点并用泊松重建提取网格，再将新高斯绑定到三角形上。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "SuGaR: Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2308.04079",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4–6",
+            "summary": "用稀疏点初始化三维高斯，交替优化属性和增删高斯，再按图块排序、混合颜色。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2605.00569",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§2.2",
+            "summary": "2D-SuGaR 沿用 SuGaR 的网格绑定思路，为每个三角形绑定一个高斯并联合优化。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "2D-SuGaR: Surface-Aware Gaussian Splatting for Geometrically Accurate Mesh Reconstruction"
+          }
+        ]
+      }
     },
     {
       "id": "method-76",
@@ -38864,8 +39960,56 @@
           "access_level": "legacy_import",
           "locator": "method-77",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/dcharatan/pixelsplat",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://davidcharatan.com/pixelsplat/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/dcharatan/pixelsplat/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/dcharatan/pixelsplat",
+          "url_status": "verified",
+          "stars": 1290,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/dcharatan/pixelsplat/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-78",
@@ -38892,7 +40036,7 @@
       "limitations": "玻璃等半透明表面难以准确重建，高亮区域可能出现孔洞。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
+      "classification_basis": "用二维高斯圆盘和几何约束重建表面。",
       "verification": "partial",
       "provenance": [
         {
@@ -39039,7 +40183,8 @@
           "inference": "已公开",
           "weights": "未确认",
           "license": "仅限非商业研究与评估",
-          "license_url": "https://raw.githubusercontent.com/hbb1/2d-gaussian-splatting/main/LICENSE.md"
+          "license_url": "https://raw.githubusercontent.com/hbb1/2d-gaussian-splatting/main/LICENSE.md",
+          "openness": "restricted"
         },
         "summary": "单张 RTX 3090 重建一个 DTU 场景平均用时 18.8 分钟。按 15 个场景各运行一次估算，约需 4.7 卡时。",
         "training": [
@@ -39059,6 +40204,63 @@
             "download": "预处理包 3.5 GB，另需真值点云",
             "storage": "三万步模型平均占用 52 MB 磁盘空间",
             "basis": "论文第 6.2 节、表 3 与官方仓库"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-78",
+        "scope": "基于射线与二维高斯求交的表面重建",
+        "reason": "2DGS 直接计算射线与二维高斯圆盘的交点，GS-2DGS 沿用这一深度计算方法来重建反光物体。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2403.17888",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4–5",
+            "summary": "用有朝向的二维高斯圆盘表示表面，计算视线与圆盘的交点，再用深度畸变和法线一致性约束几何形状。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "2D Gaussian Splatting for Geometrically Accurate Radiance Fields"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2311.12775",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4.1",
+            "summary": "SuGaR 通过约束三维高斯使其贴近表面。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "SuGaR: Surface-Aligned Gaussian Splatting for Efficient 3D Mesh Reconstruction and High-Quality Mesh Rendering"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2506.13110",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.3",
+            "summary": "GS-2DGS 沿用 2DGS 的射线与圆盘求交及深度渲染，用额外的深度和法线先验约束反光表面。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "GS-2DGS: Geometrically Supervised 2DGS for Reflective Object Reconstruction"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/html/2404.17774",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.2–3.3",
+            "summary": "同期 Gaussian Surfels 也使用扁平高斯和深度法线约束，不把全部平面高斯表示归于 2DGS。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "context",
+            "title": "High-quality Surface Reconstruction using Gaussian Surfels"
           }
         ]
       }
@@ -39739,8 +40941,55 @@
           "access_level": "legacy_import",
           "locator": "method-86",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/VAST-AI-Research/TriplaneGaussian",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://zouzx.github.io/TriplaneGaussian/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/VAST-AI-Research/TriplaneGaussian/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "Apache 2.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/VAST-AI-Research/TriplaneGaussian",
+          "url_status": "verified",
+          "stars": 928,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/VAST-AI-Research/TriplaneGaussian/main/LICENSE",
+          "openness": "open",
+          "license": "Apache 2.0",
+          "weights": "可下载",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-87",
@@ -39892,8 +41141,44 @@
           "access_level": "legacy_import",
           "locator": "method-87",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/ingra14m/Deformable-3D-Gaussians",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/ingra14m/Deformable-3D-Gaussians/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/ingra14m/Deformable-3D-Gaussians",
+          "url_status": "verified",
+          "stars": 1285,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/ingra14m/Deformable-3D-Gaussians/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-88",
@@ -41763,8 +43048,31 @@
           "access_level": "legacy_import",
           "locator": "method-117",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/chensjtu/GaussianObject",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/chensjtu/GaussianObject",
+          "url_status": "verified",
+          "stars": 1198,
+          "checked_at": "2026-12-29",
+          "openness": "unknown",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-118",
@@ -41844,8 +43152,44 @@
           "access_level": "legacy_import",
           "locator": "method-118",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/avinashpaliwal/CoherentGS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/avinashpaliwal/CoherentGS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/avinashpaliwal/CoherentGS",
+          "url_status": "verified",
+          "stars": 37,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/avinashpaliwal/CoherentGS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-119",
@@ -41934,8 +43278,56 @@
           "access_level": "legacy_import",
           "locator": "method-119",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/donydchen/mvsplat",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://donydchen.github.io/mvsplat/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/donydchen/mvsplat/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/donydchen/mvsplat",
+          "url_status": "verified",
+          "stars": 1333,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/donydchen/mvsplat/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-120",
@@ -42336,8 +43728,45 @@
           "access_level": "legacy_import",
           "locator": "method-126",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/TQTQliu/MVSGaussian",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/TQTQliu/MVSGaussian/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/TQTQliu/MVSGaussian",
+          "url_status": "verified",
+          "stars": 568,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/TQTQliu/MVSGaussian/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-127",
@@ -43140,8 +44569,44 @@
           "access_level": "legacy_import",
           "locator": "method-139",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/SpectacularAI/3dgs-deblur",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/SpectacularAI/3dgs-deblur/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "Apache 2.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/SpectacularAI/3dgs-deblur",
+          "url_status": "verified",
+          "stars": 250,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/SpectacularAI/3dgs-deblur/main/LICENSE",
+          "openness": "open",
+          "license": "Apache 2.0",
+          "training": "已公开",
+          "inference": "已公开"
+        }
+      }
     },
     {
       "id": "method-140",
@@ -46127,8 +47592,30 @@
           "access_level": "legacy_import",
           "locator": "method-181",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/tyhuang0428/DreamPhysics",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/tyhuang0428/DreamPhysics",
+          "url_status": "verified",
+          "stars": 235,
+          "checked_at": "2026-12-29",
+          "openness": "unknown",
+          "note": "仓库提供演示程序。"
+        }
+      }
     },
     {
       "id": "method-182",
@@ -51087,8 +52574,54 @@
           "access_level": "legacy_import",
           "locator": "method-244",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/yanchi-3dv/diff-gaussian-rasterization-for-gsslam",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/yanchi-3dv/diff-gaussian-rasterization-for-gsslam/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "code",
+          "url": "https://gs-slam.github.io/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Modified Rasterization Code",
+          "summary": "作者页给出修改后的光栅化模块。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/yanchi-3dv/diff-gaussian-rasterization-for-gsslam",
+          "url_status": "verified",
+          "stars": 267,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/yanchi-3dv/diff-gaussian-rasterization-for-gsslam/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "note": "作者提供了修改后的光栅化模块，未确认完整 SLAM 系统已公开。"
+        }
+      }
     },
     {
       "id": "method-245",
@@ -51184,8 +52717,52 @@
           "access_level": "legacy_import",
           "locator": "method-245",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/HuajianUP/Photo-SLAM",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/HuajianUP/Photo-SLAM/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "LICENSE",
+          "summary": "GPL 3.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/HuajianUP/Photo-SLAM/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "GPL 3.0，另有高斯渲染组件的非商业使用条款",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/HuajianUP/Photo-SLAM",
+          "url_status": "verified",
+          "stars": 790,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/HuajianUP/Photo-SLAM/main/LICENSE.md",
+          "openness": "mixed",
+          "license": "GPL 3.0，另有高斯渲染组件的非商业使用条款"
+        }
+      }
     },
     {
       "id": "method-246",
@@ -51442,8 +53019,53 @@
           "access_level": "legacy_import",
           "locator": "method-247",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/spla-tam/SplaTAM",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://spla-tam.github.io/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/spla-tam/SplaTAM/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "BSD 3-Clause",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/spla-tam/SplaTAM",
+          "url_status": "verified",
+          "stars": 2232,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/spla-tam/SplaTAM/main/LICENSE",
+          "openness": "open",
+          "license": "BSD 3-Clause"
+        }
+      }
     },
     {
       "id": "method-248",
@@ -52126,8 +53748,53 @@
           "access_level": "legacy_import",
           "locator": "method-255",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/muskie82/MonoGS",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://rmurai.co.uk/projects/GaussianSplattingSLAM/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/muskie82/MonoGS/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业、内部或学术研究用途",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/muskie82/MonoGS",
+          "url_status": "verified",
+          "stars": 2202,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/muskie82/MonoGS/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业、内部或学术研究用途"
+        }
+      }
     },
     {
       "id": "method-256",
@@ -56275,16 +57942,16 @@
       ],
       "tags": [],
       "modules": [],
-      "problem": "以单个MLP编码颜色和体密度，联合优化关键帧位姿与隐式场景表示。",
-      "mechanism": "以单个MLP编码颜色和体密度，联合优化关键帧位姿与隐式场景表示。",
-      "contributions": null,
+      "problem": "能否用一个网络同时维护室内地图和跟踪相机位姿？",
+      "mechanism": "将场景编码在单个多层感知机中，用 RGB-D 观测跟踪相机，并联合优化网络参数和关键帧位姿。",
+      "contributions": "原型每秒跟踪约 10 帧，每秒更新全局地图约两次。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": null,
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "用单个场景网络在线跟踪与建图。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "tosi",
@@ -56304,8 +57971,133 @@
           "access_level": "legacy_import",
           "locator": "method-tosi-1",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2103.12352",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.4",
+          "summary": "将场景编码在单个多层感知机中，用 RGB-D 观测跟踪相机，并联合优化网络参数和关键帧位姿。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2103.12352",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "摘要、§3.1",
+          "summary": "原型每秒跟踪约 10 帧，每秒更新全局地图约两次。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "code",
+          "url": "https://edgarsucar.github.io/iMAP/",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "项目页",
+          "summary": "核查时未见官方代码入口。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/cvg/nice-slam",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "README · iMAP*",
+          "summary": "NICE-SLAM 提供第三方复现。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "NICE-SLAM"
+        },
+        {
+          "field": "code",
+          "url": "https://arxiv.org/pdf/2211.11704",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4，Baselines",
+          "summary": "ESLAM 团队当时明确说明 iMAP 未开源，采用 iMAP*。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2103.12352",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 4",
+          "summary": "跟踪六次迭代和建图十次迭代分别耗时 101 与 448 毫秒。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "third_party",
+          "url": "https://github.com/cvg/nice-slam",
+          "stars": 1598,
+          "url_status": "verified",
+          "checked_at": "2026-12-29",
+          "note": "ESLAM 发表时，iMAP 原版未开源。本次在作者页未找到官方仓库。这里的代码和星标属于 NICE-SLAM 的 iMAP* 复现。"
+        },
+        "inference": [
+          {
+            "name": "在线跟踪与建图",
+            "gpus": 1,
+            "latency": "默认配置下，跟踪 101 毫秒，联合优化 448 毫秒，两者并发运行",
+            "basis": "原文表 4"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-tosi-1",
+        "scope": "单网络实时隐式 RGB-D SLAM",
+        "reason": "iMAP 用单个网络在线跟踪相机和更新地图，NICE-SLAM 继而将场景表示分解为分层的局部特征。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2103.12352",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.4",
+            "summary": "将场景编码在单个多层感知机中，用 RGB-D 观测跟踪相机，并联合优化网络参数和关键帧位姿。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "iMAP: Implicit Mapping and Positioning in Real-Time"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2003.08934",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3–5",
+            "summary": "NeRF 已能离线拟合带位姿图像中的辐射场。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "NeRF: Representing scenes as neural radiance fields for view synthesis"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2112.12130",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§1、§3",
+            "summary": "NICE-SLAM 沿用 iMAP 的在线跟踪与建图思路，以分层网格和局部解码器表示场景。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "NICE-SLAM: Neural Implicit Scalable Encoding for SLAM"
+          }
+        ]
+      }
     },
     {
       "id": "method-tosi-5",
@@ -56322,16 +58114,16 @@
       ],
       "tags": [],
       "modules": [],
-      "problem": "采用粗、中、细三级特征网格和预训练解码器，改善大场景重建与遗忘问题。",
-      "mechanism": "采用粗、中、细三级特征网格和预训练解码器，改善大场景重建与遗忘问题。",
-      "contributions": null,
+      "problem": "室内场景变大时，怎样在更新局部地图的同时保留先前的细节？",
+      "mechanism": "将几何特征存入不同分辨率的网格，用预训练解码器恢复局部几何，并随相机移动更新可见区域。",
+      "contributions": "在 Replica 的八个场景上，深度 L1 误差从 iMAP 复现版的 7.64 降到 3.53，表示占用从 1.04 MB 增到 12.02 MB。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": "可预测的范围受最粗网格尺度限制，系统也没有执行回环检测与校正。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "用分层特征网格完成在线跟踪与建图。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "tosi",
@@ -56351,8 +58143,142 @@
           "access_level": "legacy_import",
           "locator": "method-tosi-5",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/cvg/nice-slam",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://pengsongyou.github.io/nice-slam",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/cvg/nice-slam/master/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "Apache 2.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2112.12130",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3",
+          "summary": "将几何特征存入不同分辨率的网格，用预训练解码器恢复局部几何，并随相机移动更新可见区域。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2112.12130",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1–4.2，表 1",
+          "summary": "在 Replica 的八个场景上，深度 L1 误差从 iMAP 复现版的 7.64 降到 3.53，表示占用从 1.04 MB 增到 12.02 MB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2112.12130",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§5，Limitations",
+          "summary": "可预测的范围受最粗网格尺度限制，系统也没有执行回环检测与校正。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2112.12130",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§4.1、表 1",
+          "summary": "RTX 3090，Replica 实验覆盖八个场景。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/cvg/nice-slam",
+          "url_status": "verified",
+          "stars": 1598,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/cvg/nice-slam/master/LICENSE",
+          "openness": "open",
+          "license": "Apache 2.0"
+        },
+        "summary": "原作用单张 RTX 3090 运行跟踪与建图。",
+        "inference": [
+          {
+            "name": "在线 SLAM",
+            "hardware": "RTX 3090",
+            "gpus": 1,
+            "basis": "§4.1"
+          }
+        ],
+        "datasets": [
+          {
+            "name": "Replica",
+            "used": "八个场景",
+            "basis": "表 1"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "breakthrough",
+        "paper_id": "paper-method-tosi-5",
+        "scope": "神经隐式 SLAM 的室内建图精度",
+        "reason": "在 Replica 实验中，分层网格降低了相对 iMAP 的深度误差，Co-SLAM 团队用统一的网格裁剪规则复测后也观察到这一趋势。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2112.12130",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4.1–4.2，表 1",
+            "summary": "在 Replica 的八个场景上，深度 L1 误差从 iMAP 复现版的 7.64 降到 3.53，表示占用从 1.04 MB 增到 12.02 MB。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "comparison",
+            "title": "NICE-SLAM: Neural Implicit Scalable Encoding for SLAM"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2304.14377",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§4，Baselines、表 1",
+            "summary": "统一裁剪后，Replica 上 iMAP 和 NICE-SLAM 的深度 L1 分别为 4.64 和 1.90 厘米。参数量和运行时间不同，仅比较各实验内部的精度趋势。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "replication",
+            "title": "Co-SLAM: Joint Coordinate and Sparse Parametric Encodings for Neural Real-Time SLAM"
+          }
+        ]
+      }
     },
     {
       "id": "method-tosi-100",
@@ -56727,8 +58653,42 @@
           "access_level": "legacy_import",
           "locator": "method-tosi-96",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/youmi-zym/GO-SLAM",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/youmi-zym/GO-SLAM/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "Apache 2.0",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/youmi-zym/GO-SLAM",
+          "url_status": "verified",
+          "stars": 443,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/youmi-zym/GO-SLAM/main/LICENSE",
+          "openness": "open",
+          "license": "Apache 2.0"
+        }
+      }
     },
     {
       "id": "method-tosi-98",
@@ -59667,16 +61627,16 @@
       ],
       "tags": [],
       "modules": [],
-      "problem": "以神经辐射场和体渲染编码连续场景几何与外观，为神经SLAM提供表示背景。",
-      "mechanism": "以神经辐射场和体渲染编码连续场景几何与外观，为神经SLAM提供表示背景。",
-      "contributions": null,
+      "problem": "怎样从多张有位姿的照片合成新视角，同时保留随视角变化的外观？",
+      "mechanism": "网络从三维位置和观察方向预测密度与颜色，再沿相机射线分层采样，用体渲染合成像素。",
+      "contributions": "在 Realistic Synthetic 360° 上，NeRF 的平均 PSNR 为 31.01 dB，SRN 为 22.26 dB。",
       "value": "",
       "scenarios": null,
-      "limitations": "",
+      "limitations": "原作需要逐场景优化。单张 V100 渲染一帧约需 30 秒。",
       "featured": false,
       "featured_reason": null,
-      "classification_basis": "沿用既有方法合集的技术分类，具体归属待原文复核。",
-      "verification": "pending",
+      "classification_basis": "用神经网络表示辐射场。",
+      "verification": "partial",
       "provenance": [
         {
           "survey_id": "tosi",
@@ -59696,8 +61656,172 @@
           "access_level": "legacy_import",
           "locator": "method-tosi-33",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/bmild/nerf",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "code",
+          "url": "https://www.matthewtancik.com/nerf",
+          "source_type": "project",
+          "access_level": "full_text",
+          "locator": "Code",
+          "summary": "作者项目页链接到该仓库。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "作者项目页"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/bmild/nerf/master/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
+        },
+        {
+          "field": "mechanism",
+          "url": "https://arxiv.org/pdf/2003.08934",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3–5",
+          "summary": "网络从三维位置和观察方向预测密度与颜色，再沿相机射线分层采样，用体渲染合成像素。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "contributions",
+          "url": "https://arxiv.org/pdf/2003.08934",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "表 1",
+          "summary": "在 Realistic Synthetic 360° 上，NeRF 的平均 PSNR 为 31.01 dB，SRN 为 22.26 dB。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "limitations",
+          "url": "https://arxiv.org/pdf/2003.08934",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§5、附录 A",
+          "summary": "原作需要逐场景优化。单张 V100 渲染一帧约需 30 秒。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
+        },
+        {
+          "field": "reproduction",
+          "url": "https://arxiv.org/pdf/2003.08934",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§5.3、附录 A",
+          "summary": "单张 V100 优化一个场景约需一至两天，渲染一帧约需 30 秒。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/bmild/nerf",
+          "url_status": "verified",
+          "stars": 10965,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/bmild/nerf/master/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        },
+        "summary": "单张 V100 优化一个场景约需一至两天，渲染一帧约需 30 秒。",
+        "training": [
+          {
+            "name": "单场景",
+            "gpus": 1,
+            "hardware": "V100",
+            "note": "约十万至三十万步，一至两天",
+            "basis": "§5"
+          }
+        ],
+        "inference": [
+          {
+            "name": "新视角渲染",
+            "gpus": 1,
+            "hardware": "V100",
+            "latency": "约 30 秒/帧",
+            "basis": "附录 A"
+          }
+        ]
+      },
+      "milestone": {
+        "kind": "branch",
+        "paper_id": "paper-method-tosi-33",
+        "scope": "神经辐射场新视角合成",
+        "reason": "NeRF 通过可微体渲染学习与视角相关的辐射场，D-NeRF 把这套表示扩展到动态场景。",
+        "verification": "verified",
+        "evidence": [
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2003.08934",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3–5",
+            "summary": "网络从三维位置和观察方向预测密度与颜色，再沿相机射线分层采样，用体渲染合成像素。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "origin",
+            "title": "NeRF: Representing scenes as neural radiance fields for view synthesis"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/1906.01618",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.1–3.2",
+            "summary": "SRN 已用连续场表示场景，并用学习到的光线步进器寻找表面。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "prior_art",
+            "title": "Scene Representation Networks: Continuous 3D-Structure-Aware Neural Scene Representations"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2011.13961",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3–4",
+            "summary": "D-NeRF 先把各时刻的采样点变换到规范空间，再查询辐射场。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "D-NeRF: Neural Radiance Fields for Dynamic Scenes"
+          },
+          {
+            "field": "milestone",
+            "url": "https://arxiv.org/pdf/2103.12352",
+            "source_type": "primary_paper",
+            "access_level": "full_text",
+            "locator": "§3.2–3.3",
+            "summary": "iMAP 沿用 NeRF 的网络表示和分层采样，将颜色和深度渲染用于位姿跟踪。",
+            "checked_at": "2026-12-29",
+            "url_status": "verified",
+            "role": "adoption",
+            "title": "iMAP: Implicit Mapping and Positioning in Real-Time"
+          }
+        ]
+      }
     },
     {
       "id": "method-update-envgs",
@@ -60114,8 +62238,45 @@
           "access_level": "legacy_import",
           "locator": "method-update-aaa",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/DerThomy/AAA-Gaussians",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/DerThomy/AAA-Gaussians/main/LICENSE.md",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "仅限非商业研究与评估",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/DerThomy/AAA-Gaussians",
+          "url_status": "verified",
+          "stars": 64,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/DerThomy/AAA-Gaussians/main/LICENSE.md",
+          "openness": "restricted",
+          "license": "仅限非商业研究与评估",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-update-aa2dgs",
@@ -61482,8 +63643,45 @@
           "access_level": "legacy_import",
           "locator": "method-review-noposplat",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/cvg/NoPoSplat",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/cvg/NoPoSplat/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/cvg/NoPoSplat",
+          "url_status": "verified",
+          "stars": 1007,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/cvg/NoPoSplat/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-review-freesplatter",
@@ -63572,8 +65770,45 @@
           "access_level": "legacy_import",
           "locator": "method-review-viewsplat",
           "summary": "保留原文件信息，未重新阅读全文或复核事实。"
+        },
+        {
+          "field": "code",
+          "url": "https://github.com/cvlab-uos/ViewSplat",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "仓库文件与 README",
+          "summary": "核对实现入口及 GitHub 星标。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "官方仓库"
+        },
+        {
+          "field": "license",
+          "url": "https://raw.githubusercontent.com/cvlab-uos/ViewSplat/main/LICENSE",
+          "source_type": "repository",
+          "access_level": "full_text",
+          "locator": "许可文件",
+          "summary": "MIT",
+          "checked_at": "2026-12-29",
+          "url_status": "verified",
+          "title": "许可条款"
         }
-      ]
+      ],
+      "reproduction": {
+        "code": {
+          "status": "official",
+          "url": "https://github.com/cvlab-uos/ViewSplat",
+          "url_status": "verified",
+          "stars": 34,
+          "checked_at": "2026-12-29",
+          "license_url": "https://raw.githubusercontent.com/cvlab-uos/ViewSplat/main/LICENSE",
+          "openness": "open",
+          "license": "MIT",
+          "training": "已公开",
+          "inference": "已公开",
+          "weights": "可下载"
+        }
+      }
     },
     {
       "id": "method-review-resplat",
@@ -64129,7 +66364,7 @@
       "parent_id": null,
       "definition": "从时序观测中恢复随时间变化的场景，使用形变场、运动基或时空高斯等动态表示。",
       "problem": null,
-      "rationale": "名称依据领域文献术语归纳（S1 IV-B；S2 2.4；S3 V-A），详见 taxonomy-notes.md；保留原有成员归属，分类归属仍待逐篇复核。",
+      "rationale": "名称依据领域文献术语归纳（S1 IV-B；S2 2.4；S3 V-A），详见 taxonomy-notes.md；已按 PhysGaussian 的物理建模机制调整其主分类，其他分类归属仍待逐篇复核。",
       "representative_method_ids": []
     },
     {
@@ -64195,7 +66430,7 @@
       "parent_id": null,
       "definition": "为高斯场景引入物理属性和动力学模型，支持受力运动、材料响应及可交互仿真。",
       "problem": null,
-      "rationale": "名称依据领域文献术语归纳（S1 III-D；S2 3.3；S3 V-F），详见 taxonomy-notes.md；保留原有成员归属，分类归属仍待逐篇复核。",
+      "rationale": "名称依据领域文献术语归纳（S1 III-D；S2 3.3；S3 V-F），详见 taxonomy-notes.md；已按 PhysGaussian 的物理建模机制调整其主分类，其他分类归属仍待逐篇复核。",
       "representative_method_ids": []
     },
     {
@@ -64271,19 +66506,21 @@
       "source": "method-1",
       "target": "method-6",
       "type": "extension",
-      "description": "框架扩展",
-      "basis": "沿用原页的技术关系记录，尚未逐条重新核对原论文。",
-      "claim_basis": "inference",
+      "description": "逐个优化高斯 → 从锚点解码高斯",
+      "basis": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2312.00109",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-1",
-          "summary": "沿用原页的技术关系记录，尚未逐条重新核对原论文。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2312.00109",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3，图 2",
+          "summary": "Scaffold-GS 沿用 3DGS 的高斯渲染流程，改由可见锚点按当前视角生成高斯属性。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -64924,19 +67161,21 @@
       "source": "method-tosi-33",
       "target": "method-tosi-1",
       "type": "borrow",
-      "description": "辐射场表示借鉴",
-      "basis": "III-A1(a)：神经隐式表示与辐射场背景",
-      "claim_basis": "inference",
+      "description": "神经辐射场 → 在线隐式建图",
+      "basis": "iMAP 沿用 NeRF 的网络表示和分层采样，将颜色和深度渲染用于位姿跟踪。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2103.12352",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-32",
-          "summary": "III-A1(a)：神经隐式表示与辐射场背景"
+          "field": "relationship",
+          "url": "https://arxiv.org/pdf/2103.12352",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.2–3.3",
+          "summary": "iMAP 沿用 NeRF 的网络表示和分层采样，将颜色和深度渲染用于位姿跟踪。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -64945,19 +67184,21 @@
       "source": "method-tosi-1",
       "target": "method-tosi-5",
       "type": "borrow",
-      "description": "受iMAP启发",
-      "basis": "III-A1(a)：Inspired by iMAP’s use of a single MLP",
-      "claim_basis": "inference",
+      "description": "单个网络 → 分层局部特征网格",
+      "basis": "NICE-SLAM 沿用 iMAP 的在线跟踪与建图思路，以分层网格和局部解码器表示场景。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2112.12130",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-33",
-          "summary": "III-A1(a)：Inspired by iMAP’s use of a single MLP"
+          "field": "relationship",
+          "url": "https://arxiv.org/pdf/2112.12130",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§1、§3.1–3.3",
+          "summary": "NICE-SLAM 沿用 iMAP 的在线跟踪与建图思路，以分层网格和局部解码器表示场景。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -65176,19 +67417,21 @@
       "source": "method-6",
       "target": "method-9",
       "type": "direct",
-      "description": "锚点表示 → 上下文熵编码",
-      "basis": "HAC 第 1、3 节明确使用 Scaffold-GS 作为基础模型；增加哈希网格上下文、量化和熵编码。",
-      "claim_basis": "inference",
+      "description": "锚点特征 → 上下文熵编码",
+      "basis": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/html/2403.14530v3#S3",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-44",
-          "summary": "HAC 第 1、3 节明确使用 Scaffold-GS 作为基础模型；增加哈希网格上下文、量化和熵编码。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2403.14530",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "图 2、§3.2–3.3",
+          "summary": "HAC 明确以 Scaffold-GS 为基础模型，按锚点位置查哈希网格，预测量化属性的概率。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -65196,20 +67439,22 @@
       "id": "edge-45",
       "source": "method-6",
       "target": "method-11",
-      "type": "direct",
-      "description": "锚点表示 → 八叉树 LOD",
-      "basis": "Octree-GS 第 4 节明确基于 Scaffold-GS，引入八叉树和 LOD 层级以选择观察尺度对应的高斯。",
-      "claim_basis": "inference",
+      "type": "extension",
+      "description": "锚点 → 八叉树层级",
+      "basis": "Octree-GS 沿用锚点设计，按观察距离选择层级。论文还测试了其他基元，这里只追踪其 Scaffold-GS 版本。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/html/2403.17898v1#S4",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "edge-45",
-          "summary": "Octree-GS 第 4 节明确基于 Scaffold-GS，引入八叉树和 LOD 层级以选择观察尺度对应的高斯。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2403.17898",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§IV-A.1、§V-A.4",
+          "summary": "Octree-GS 沿用锚点设计，按观察距离选择层级。论文还测试了其他基元，这里只追踪其 Scaffold-GS 版本。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -68826,28 +71071,22 @@
       "id": "update-edge-19",
       "source": "method-75",
       "target": "method-update-2d-sugar",
-      "type": "theme",
-      "description": "同方向研究（阅读关联）",
-      "basis": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。",
-      "claim_basis": "inference",
+      "type": "borrow",
+      "description": "网格绑定 → 二维高斯联合优化",
+      "basis": "2D-SuGaR 沿用 SuGaR 的网格绑定思路，为每个三角形绑定一个高斯并联合优化。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2311.12775",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "update-edge-19",
-          "summary": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。"
-        },
-        {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2605.00569",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "update-edge-19",
-          "summary": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2605.00569",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§2.2",
+          "summary": "2D-SuGaR 沿用 SuGaR 的网格绑定思路，为每个三角形绑定一个高斯并联合优化。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -68914,27 +71153,21 @@
       "source": "method-78",
       "target": "method-update-gs-2dgs",
       "type": "extension",
-      "description": "以 2DGS 为表示加入反射物体几何监督",
-      "basis": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。",
-      "claim_basis": "inference",
+      "description": "二维高斯深度 → 反光物体几何监督",
+      "basis": "GS-2DGS 沿用 2DGS 的射线与圆盘求交及深度渲染，用额外的深度和法线先验约束反光表面。",
+      "claim_basis": "fact",
       "confidence": null,
-      "verification": "pending",
+      "verification": "verified",
       "evidence": [
         {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2506.13110",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "update-edge-22",
-          "summary": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。"
-        },
-        {
-          "source_id": "3dgs-method-catalog",
-          "url": "https://arxiv.org/abs/2403.17888",
-          "source_type": "legacy",
-          "access_level": "legacy_import",
-          "locator": "update-edge-22",
-          "summary": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。"
+          "field": "relationship",
+          "url": "https://arxiv.org/html/2506.13110",
+          "source_type": "primary_paper",
+          "access_level": "full_text",
+          "locator": "§3.1–3.3",
+          "summary": "GS-2DGS 沿用 2DGS 的射线与圆盘求交及深度渲染，用额外的深度和法线先验约束反光表面。",
+          "checked_at": "2026-12-29",
+          "url_status": "verified"
         }
       ]
     },
@@ -76714,7 +78947,7 @@
     "domain": "3D Gaussian Splatting",
     "title": "3DGS · 总方法合集与技术演进图",
     "description": "按技术方向整理 3DGS 方法、论文来源及技术关联。",
-    "version": "1.1",
+    "version": "1.2",
     "search_cutoff": "2026-10-13",
     "search_log": [
       {
@@ -76733,9 +78966,34 @@
           "HHAvatar v1/v2/v3 title history"
         ],
         "limitations": "未重新核验全库；GWM 的 CVF 页面直接访问受限，未声称已阅读全文。"
+      },
+      {
+        "date": "2026-12-29",
+        "scope": "局部回查开创与突破、代码及复现条件。沿用全库原检索截止日期。",
+        "channels": [
+          "arXiv 正文与参考文献",
+          "作者项目页和 GitHub 仓库与许可",
+          "OpenAlex 的 Scaffold-GS 前向引用首页"
+        ],
+        "reviewed": [
+          "辐射场与隐式建图",
+          "锚点表示和压缩",
+          "表面重建",
+          "高斯物理仿真"
+        ],
+        "limitations": "抗锯齿与高斯 SLAM 存在同期工作，本次未判定优先权。其余方向未逐分支复核。",
+        "milestone_review": {
+          "foundation": "已查 NeRF 和 3DGS 的早期先例及独立采用。",
+          "structure": "已查 Scaffold-GS、HAC 和 Octree-GS，并与 SOGS 比较。",
+          "sampling": "Mip-Splatting 和 Multi-Scale 3DGS 有同期工作，暂缓判定开创。",
+          "surface": "已查 SuGaR、2DGS 与后续采用。同期 Gaussian Surfels 也用扁平基元。",
+          "physics": "已对照 PAC-NeRF、PhysGaussian 和 DreamPhysics。",
+          "gs-slam": "GS-SLAM、SplaTAM 和 MonoGS 公开时间接近，暂缓判定优先权。",
+          "neural-slam": "已查 iMAP、NICE-SLAM 与 Co-SLAM 的对照实验。"
+        }
       }
     ],
-    "coverage_limitations": "基于既有文献记录迁移；2026-11-14 局部复核 14 个原缺日期且无连线的方法，补充日期、作者和有来源的技术关系。未对全库逐篇重读，也未开展全领域最新文献检索，不代表穷尽收录。",
+    "coverage_limitations": "基于既有文献记录迁移；2026-11-14 局部复核 14 个原缺日期且无连线的方法，补充日期、作者和有来源的技术关系。未对全库逐篇重读，也未开展全领域最新文献检索，不代表穷尽收录。 2026 年 12 月 29 日仅补查部分路线、代码与实验，未标注的方法仍可能有开创性。",
     "first_html_delivered": true,
     "review_decisions": [],
     "unresolved": [
@@ -77361,6 +79619,256 @@
           ]
         },
         "scope": "仅复核 2DGS 专题及 3DGS、2DGS 的复现条件。未更新全库检索截止日。"
+      },
+      {
+        "date": "2026-12-29",
+        "action": "review_landmarks_and_implementations",
+        "previous_edges": [
+          {
+            "id": "edge-1",
+            "previous": {
+              "id": "edge-1",
+              "source": "method-1",
+              "target": "method-6",
+              "type": "extension",
+              "description": "框架扩展",
+              "basis": "沿用原页的技术关系记录，尚未逐条重新核对原论文。",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2312.00109",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "edge-1",
+                  "summary": "沿用原页的技术关系记录，尚未逐条重新核对原论文。"
+                }
+              ]
+            }
+          },
+          {
+            "id": "edge-44",
+            "previous": {
+              "id": "edge-44",
+              "source": "method-6",
+              "target": "method-9",
+              "type": "direct",
+              "description": "锚点表示 → 上下文熵编码",
+              "basis": "HAC 第 1、3 节明确使用 Scaffold-GS 作为基础模型；增加哈希网格上下文、量化和熵编码。",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/html/2403.14530v3#S3",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "edge-44",
+                  "summary": "HAC 第 1、3 节明确使用 Scaffold-GS 作为基础模型；增加哈希网格上下文、量化和熵编码。"
+                }
+              ]
+            }
+          },
+          {
+            "id": "edge-45",
+            "previous": {
+              "id": "edge-45",
+              "source": "method-6",
+              "target": "method-11",
+              "type": "direct",
+              "description": "锚点表示 → 八叉树 LOD",
+              "basis": "Octree-GS 第 4 节明确基于 Scaffold-GS，引入八叉树和 LOD 层级以选择观察尺度对应的高斯。",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/html/2403.17898v1#S4",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "edge-45",
+                  "summary": "Octree-GS 第 4 节明确基于 Scaffold-GS，引入八叉树和 LOD 层级以选择观察尺度对应的高斯。"
+                }
+              ]
+            }
+          },
+          {
+            "id": "edge-32",
+            "previous": {
+              "id": "edge-32",
+              "source": "method-tosi-33",
+              "target": "method-tosi-1",
+              "type": "borrow",
+              "description": "辐射场表示借鉴",
+              "basis": "III-A1(a)：神经隐式表示与辐射场背景",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2103.12352",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "edge-32",
+                  "summary": "III-A1(a)：神经隐式表示与辐射场背景"
+                }
+              ]
+            }
+          },
+          {
+            "id": "edge-33",
+            "previous": {
+              "id": "edge-33",
+              "source": "method-tosi-1",
+              "target": "method-tosi-5",
+              "type": "borrow",
+              "description": "受iMAP启发",
+              "basis": "III-A1(a)：Inspired by iMAP’s use of a single MLP",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2112.12130",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "edge-33",
+                  "summary": "III-A1(a)：Inspired by iMAP’s use of a single MLP"
+                }
+              ]
+            }
+          },
+          {
+            "id": "update-edge-19",
+            "previous": {
+              "id": "update-edge-19",
+              "source": "method-75",
+              "target": "method-update-2d-sugar",
+              "type": "theme",
+              "description": "同方向研究（阅读关联）",
+              "basis": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2311.12775",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "update-edge-19",
+                  "summary": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。"
+                },
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2605.00569",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "update-edge-19",
+                  "summary": "依据两篇原论文核心机制组织后续阅读对照；不表示直接继承，也不证明前者已被后者采用。"
+                }
+              ]
+            }
+          },
+          {
+            "id": "update-edge-22",
+            "previous": {
+              "id": "update-edge-22",
+              "source": "method-78",
+              "target": "method-update-gs-2dgs",
+              "type": "extension",
+              "description": "以 2DGS 为表示加入反射物体几何监督",
+              "basis": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。",
+              "claim_basis": "inference",
+              "confidence": null,
+              "verification": "pending",
+              "evidence": [
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2506.13110",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "update-edge-22",
+                  "summary": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。"
+                },
+                {
+                  "source_id": "3dgs-method-catalog",
+                  "url": "https://arxiv.org/abs/2403.17888",
+                  "source_type": "legacy",
+                  "access_level": "legacy_import",
+                  "locator": "update-edge-22",
+                  "summary": "依据目标论文摘要或作者代码仓库明确说明；链接为核验来源。"
+                }
+              ]
+            }
+          }
+        ],
+        "previous_3dgs_milestone": {
+          "kind": "branch",
+          "paper_id": "paper-method-1",
+          "scope": "实时高斯辐射场",
+          "reason": "3DGS 将可学习的三维高斯、密度控制和分块光栅化结合起来，2DGS 随后沿用这一框架重建表面。",
+          "verification": "verified",
+          "evidence": [
+            {
+              "field": "milestone",
+              "url": "https://arxiv.org/pdf/2308.04079",
+              "source_type": "primary_paper",
+              "access_level": "full_text",
+              "locator": "§2、§4–6",
+              "summary": "从相机标定得到的稀疏点出发，联合优化三维高斯的位置、形状、透明度和颜色，交替增删高斯，再按图块排序并混合渲染。",
+              "checked_at": "2026-12-29",
+              "url_status": "verified",
+              "role": "origin"
+            },
+            {
+              "field": "milestone",
+              "url": "https://www.merl.com/publications/TR2001-27",
+              "source_type": "primary_paper",
+              "access_level": "abstract",
+              "locator": "摘要",
+              "summary": "早期 EWA 已用椭圆高斯核进行体渲染。此处只标注从多视图学习高斯辐射场的路线。",
+              "checked_at": "2026-12-29",
+              "url_status": "verified",
+              "role": "prior_art",
+              "title": "EWA Volume Splatting"
+            },
+            {
+              "field": "milestone",
+              "url": "https://arxiv.org/html/2401.03890v1",
+              "source_type": "survey",
+              "access_level": "full_text",
+              "locator": "§I、§III–IV",
+              "summary": "综述将该框架与后续场景建模、定位和生成研究联系起来。",
+              "checked_at": "2026-12-29",
+              "url_status": "verified",
+              "role": "context",
+              "title": "A Survey on 3D Gaussian Splatting"
+            },
+            {
+              "field": "milestone",
+              "url": "https://arxiv.org/html/2403.17888v1#S6.SS1",
+              "source_type": "primary_paper",
+              "access_level": "full_text",
+              "locator": "§6.1",
+              "summary": "独立团队在 3DGS 框架中扩展渲染器。",
+              "checked_at": "2026-12-29",
+              "url_status": "verified",
+              "role": "adoption"
+            }
+          ]
+        },
+        "reclassification": {
+          "method": "method-59",
+          "previous_primary": "dynamic",
+          "primary": "physics"
+        }
       }
     ]
   }

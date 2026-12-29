@@ -72,10 +72,18 @@ def primary_text(e):
             and e.get('access_level') == 'full_text')
 
 
+def has_paper_evidence(method):
+    entries = method.get('evidence')
+    return isinstance(entries, list) and any(
+        located(e) and e.get('source_type') == 'primary_paper'
+        and e.get('access_level') in ('abstract', 'full_text') for e in entries)
+
+
 def verified_technical(edge):
     return (edge.get('type') in ('direct', 'extension', 'borrow')
             and edge.get('verification') == 'verified' and edge.get('claim_basis') == 'fact'
-            and any(primary_text(e) for e in edge.get('evidence') or []))
+            and isinstance(edge.get('evidence'), list)
+            and any(primary_text(e) for e in edge['evidence']))
 
 
 def source_key(e):
@@ -150,14 +158,28 @@ def validate_details(method, loc, issue):
 
     code = r.get('code')
     if code is not None:
-        if not isinstance(code, dict) or code.get('status') not in ('official', 'third_party', 'not_found', 'unconfirmed'):
-            error('code_status', '请区分官方代码、第三方复现、未找到或未确认')
+        if not isinstance(code, dict) or code.get('status') not in ('official', 'third_party', 'not_open', 'not_found', 'unconfirmed'):
+            error('code_status', '代码状态须为官方、第三方、未开源、未找到或未确认')
         else:
             url = code.get('url')
             if (url or code['status'] in ('official', 'third_party')) and not valid_url(url):
                 error('code_url', '实现须有仓库链接')
             if code.get('license_url') and not valid_url(code['license_url']):
                 error('unsafe_url', '许可链接无效')
+            openness = code.get('openness')
+            if openness is not None and (openness not in ('open', 'restricted', 'mixed', 'unknown')
+                                         or code['status'] != 'official'):
+                error('code_openness', '许可判断仅适用于官方仓库')
+            if openness in ('open', 'restricted', 'mixed') and not (
+                    text(code.get('license')) and valid_url(code.get('license_url'))):
+                error('code_license', '请提供实际许可及原文链接')
+            if code['status'] == 'not_open':
+                if not (valid_url(code.get('source_url')) and text(code.get('note'))
+                        and text(code.get('checked_at')) and len(code['checked_at']) == 10
+                        and date_ok(code['checked_at'])):
+                    error('code_statement', '未开源须附作者或官方声明链接、说明和核查日期')
+                if url or code.get('stars') is not None:
+                    error('code_statement', '未公开实现不能附带仓库或星标，请用 source_url 记录官方声明')
             if code.get('stars') is not None:
                 number(code, 'stars', integer=True)
                 if (not text(url) or not valid_url(url) or urlparse(url).hostname not in ('github.com', 'www.github.com')
@@ -389,7 +411,8 @@ def validate(data):
                 issue('error', 'claim_basis', el, '必须区分事实与推断')
             c = e.get('confidence')
             if c is None:
-                issue('warning', 'confidence_missing', el, '置信度尚未校准')
+                if not verified_technical(e):
+                    issue('warning', 'confidence_missing', el, '置信度尚未校准')
             elif not isinstance(c, (int, float)) or isinstance(c, bool) or not 0 <= c <= 1:
                 issue('error', 'confidence', el, '置信度必须在 0–1')
             if not e.get('description') or not e.get('basis'):
@@ -404,6 +427,20 @@ def validate(data):
             if etype != 'theme' and e.get('claim_basis') == 'fact' and ev and all(x.get('access_level') in {'metadata', 'metadata_only'} for x in ev):
                 issue('warning', 'title_only_fact_edge', el, '仅凭题名/元数据记录不得标为 fact，请核对摘要或全文后确认')
     edge_check(list(tables['edges'].values()), 'edges')
+    if 'target_method_id' in meta:
+        target = meta['target_method_id']
+        loc = 'metadata.target_method_id'
+        if not isinstance(target, str) or target not in tables['methods']:
+            issue('error', 'trace_target', loc, '单篇回溯的目标方法不存在')
+        elif not has_paper_evidence(tables['methods'][target]):
+            issue('error', 'trace_seed', loc, '请先核对目标论文并记录摘要或正文依据')
+        for mid, method in tables['methods'].items():
+            if mid != target and not has_paper_evidence(method):
+                issue('error', 'trace_candidate', 'methods.' + mid, '未核对原文或摘要的工作请保留在候选文件中')
+        if any(not verified_technical(e) for e in tables['edges'].values()):
+            issue('error', 'trace_edge', 'edges', '独立回溯仅画有原文依据的技术关系，其他线索保留在候选文件中')
+        if not any(target in (e.get('source'), e.get('target')) for e in tables['edges'].values()):
+            issue('warning', 'trace_gap', loc, '目标尚无可核实的关系，请说明检索范围和缺口')
     if len(tables['methods']) >= 20:
         connected = {nid for e in tables['edges'].values() for nid in (e.get('source'), e.get('target')) if nid in tables['methods']}
         isolated = len(tables['methods']) - len(connected)

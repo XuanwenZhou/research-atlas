@@ -106,7 +106,7 @@ Windows 用户目录通常为 `%USERPROFILE%/.agents/skills/research-evolution-m
 补充方法、技术分类与关系依据，保留已有 ID，并重新生成 HTML 和文献清单。
 ```
 
-也可以从一篇论文开始。
+**只给一篇论文也可以。** 提供 PDF、链接或题名，Skill 会查阅原文，回溯关键方法的来源，生成独立演进图。无需准备领域大图或项目文件。
 
 ```text
 使用 $research-evolution-map，从这篇论文的 PDF、链接或题名出发，
@@ -114,9 +114,11 @@ Windows 用户目录通常为 `%USERPROFILE%/.agents/skills/research-evolution-m
 标注有依据的开创和突破论文，核对代码、权重、算力、数据规模和调用费用。
 ```
 
-打开 [3DGS 示例](examples/3dgs/README.md)，搜索 `2DGS`，点击“论文回溯”。专题只沿有原文依据的技术关系画箭头。切换到“复现”可查看官方仓库、许可、星标日期和资源用量。用“显示内容”选择栏目，合集和图谱共享设置。
+[Scaffold-GS 独立回溯示例](examples/scaffold-gs/README.md)从一篇论文出发，展示锚点表示的来源，以及压缩和多尺度渲染两条后续路线。打开和重置都定位 Scaffold-GS。
 
-[如何判断开创与突破](references/evidence-and-verification.md#开创与突破) · [如何估算复现成本](references/reproduction.md) · [从已有项目生成专题](references/research-workflow.md#单篇论文回溯)
+已有领域库时，也能从中提取专题。打开 [3DGS 示例](examples/3dgs/README.md)，搜索 `2DGS`，点击“论文回溯”。专题只沿有原文依据的技术关系画箭头。切换到“复现”可查看官方仓库、许可、星标日期和资源用量。用“显示内容”选择栏目，合集和图谱共享设置。
+
+[如何判断开创与突破](references/evidence-and-verification.md#开创与突破) · [如何估算复现成本](references/reproduction.md) · [单篇回溯与库内专题](references/research-workflow.md#单篇论文回溯)
 
 <a name="工作流程"></a>
 
@@ -134,11 +136,11 @@ Windows 用户目录通常为 `%USERPROFILE%/.agents/skills/research-evolution-m
 <details>
 <summary>查看数据如何生成图谱</summary>
 
-Codex 负责文献阅读与技术判断；Python 脚本负责结构校验、HTML 构建和数据导出。
+Codex 负责文献检索、原文阅读和技术判断。Python 脚本可查询候选文献，校验数据，构建 HTML 并导出文献。
 
 ```mermaid
 flowchart LR
-    A["综述与原始论文"] --> B["Codex：方法提取与文献整合"]
+    A["领域、综述或单篇论文"] --> B["查阅原文与相关工作"]
     B --> C["技术分类与关系依据"]
     C --> D["项目 JSON"]
     D --> E["validate_data.py"]
@@ -293,7 +295,8 @@ research-atlas/
 ├── assets/                 # 通用 HTML 模板、虚构示例和 Skill 图标
 ├── references/             # 工作流、分类、关系和证据规范
 ├── scripts/                # 校验、去重、构建、导出及自测
-├── examples/3dgs/          # 通用模板生成的 3DGS HTML 与 JSON
+├── examples/3dgs/          # 领域图谱与 2DGS 库内专题
+├── examples/scaffold-gs/   # 只从一篇论文出发的独立图
 └── docs/                   # 真实截图、README 图标和视觉素材
 ```
 

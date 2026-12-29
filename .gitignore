@@ -48,6 +48,7 @@ node_modules/
 /reference/
 /project.json
 /project-data.json
+*.candidates.json
 /groups.json
 /edges.json
 /surveys.json

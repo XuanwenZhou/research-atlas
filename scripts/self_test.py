@@ -1,4 +1,4 @@
-"""Deterministic regression checks using the explicitly synthetic example."""
+"""Offline regression checks with synthetic and standalone examples."""
 import copy
 import csv
 import json
@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from trace_paper import trace
+from start_trace import identify, discover, start
 from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
 from build_html import build
 from export_bibliography import export, bib_escape
@@ -278,6 +279,105 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(t['method_ids'], ['m-alpha','m-beta','m-gamma'])
         with self.assertRaises(ValueError):
             trace(self.data,'unknown')
+
+    def test_seed_needs_no_existing_project_but_requires_a_read(self):
+        data = start(identify('A single paper'), name='Seed')
+        self.assertEqual(data['metadata']['target_method_id'], 'seed')
+        self.assertEqual(data['edges'], [])
+        self.assertEqual(data['metadata']['search_log'], [])
+        self.assertIn('trace_seed', {e['code'] for e in validate(data)['errors']})
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                build(data, Path(folder) / 'index.html')
+        data['methods'][0]['evidence'] = [dict(source_type='primary_paper', access_level='abstract',
+            source_id='fixture', checked_at='2026-12-29', locator='Abstract', summary='Fixture')]
+        report = validate(data)
+        self.assertTrue(report['ok'])
+        self.assertIn('trace_gap', {w['code'] for w in report['warnings']})
+
+    def test_seed_inputs_and_private_pdf(self):
+        self.assertEqual(identify('https://arxiv.org/pdf/2312.00109v1.pdf')['arxiv_id'], '2312.00109')
+        self.assertEqual(identify('https://doi.org/10.1234/ABC')['doi'], '10.1234/abc')
+        self.assertEqual(identify('https://example.org/paper', 'Title')['title'], 'Title')
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = Path(tmp) / 'private-file.pdf'
+            paper.write_bytes(b'%PDF-1.7\n')
+            ref = identify(str(paper))
+            self.assertNotIn(str(paper), json.dumps(ref))
+            self.assertTrue(discover(ref, get=lambda url: self.fail(url))['gaps'])
+            with self.assertRaises(ValueError):
+                start(ref)
+            data = start(identify(str(paper), 'Read from PDF'))
+            self.assertNotIn('private-file', json.dumps(data))
+            self.assertEqual(data['papers'][0]['title'], 'Read from PDF')
+
+    def test_discovery_does_not_create_papers_or_edges(self):
+        work = dict(id='https://openalex.org/W123', title='Seed',
+                    referenced_works=['ref'], related_works=['related'])
+        results = iter([dict(results=[work]), dict(results=[dict(title='Cites seed')], meta=dict(count=100))])
+        ref = identify('Seed')
+        queue = discover(ref, get=lambda url: next(results))
+        self.assertEqual(queue['references'], ['ref'])
+        self.assertEqual(queue['citations'][0]['title'], 'Cites seed')
+        self.assertTrue(queue['gaps'])
+        project = start(ref)
+        self.assertEqual((len(project['papers']), project['edges']), (1, []))
+
+    def test_ambiguous_lookup_and_partial_index_failure(self):
+        match = dict(title='Seed', id='https://openalex.org/W123', referenced_works=['before'])
+        q = discover(identify('Seed'), get=lambda url: dict(results=[match, match]))
+        self.assertTrue(q['gaps'])
+        self.assertNotIn('match', q)
+        def limited(url):
+            if 'cites' in url:
+                raise OSError('rate limited')
+            return match
+        q = discover(identify('2312.00109'), get=limited)
+        self.assertEqual(q['references'], ['before'])
+        self.assertTrue(q['gaps'])
+        self.assertFalse(discover(identify('2312.00109', 'Different title'), get=limited)['references'])
+
+    def test_standalone_project_requires_reviewed_nodes_and_edges(self):
+        data = read_json(ROOT / 'examples' / 'scaffold-gs' / 'project-data.json')
+        report = validate(data)
+        self.assertFalse(report['errors'] or report['warnings'])
+        self.assertEqual((len(data['methods']), len(data['edges'])), (5, 4))
+        self.assertEqual(data['research_tracks'], [])
+        data['metadata']['target_method_id'] = 'missing'
+        data['methods'][0]['evidence'] = []
+        data['edges'][0]['verification'] = 'pending'
+        self.assertTrue({'trace_target','trace_edge','trace_candidate'} <= {e['code'] for e in validate(data)['errors']})
+
+    def test_closed_code_needs_dated_statement(self):
+        code = dict(status='not_open')
+        self.data['methods'][0]['reproduction'] = dict(code=code)
+        self.assertIn('code_statement', self.codes())
+        code.update(source_url='https://example.org/statement', note='Fixture only', checked_at='2026-12-29')
+        self.assertFalse(self.codes())
+        code.update(url='https://example.org/repo')
+        self.assertIn('code_statement', self.codes())
+
+    def test_restricted_license_requires_source(self):
+        code = dict(status='official', url='https://example.org/repo', openness='restricted')
+        self.data['methods'][0]['reproduction'] = dict(code=code)
+        self.assertIn('code_license', self.codes())
+        code.update(license='Test only', license_url='https://example.org/terms')
+        self.assertFalse(self.codes())
+        code['status'] = 'third_party'
+        self.assertIn('code_openness', self.codes())
+
+    def test_missing_code_is_pending_in_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            build(self.data, Path(folder) / 'index.html')
+            report = (Path(folder) / 'verification-report.md').read_text(encoding='utf-8')
+            self.assertIn('待核查 3 项', report)
+            self.assertIn('作者明确未开源 1 项', report)
+            self.assertIn('未找到官方实现 1 项', report)
+            self.assertIn('各方向的关键论文标注', report)
+            self.assertIn('尚无复核记录', report)
+            self.data['metadata']['search_log'].append({'milestone_review': {'representation': '抽查相关论文'}})
+            build(self.data, Path(folder) / 'index.html')
+            self.assertIn('抽查相关论文', (Path(folder) / 'verification-report.md').read_text(encoding='utf-8'))
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -250,6 +250,11 @@
             "checked_at": "2026-11-11"
           }
         ]
+      },
+      "reproduction": {
+        "code": {
+          "status": "not_found"
+        }
       }
     },
     {
@@ -335,7 +340,10 @@
       "reproduction": {
         "summary": "虚构的多智能体评测。每份材料由三个智能体协作审阅四轮，单价和用量均为假设值。",
         "code": {
-          "status": "not_found"
+          "status": "not_open",
+          "source_url": "https://example.org/papers/beta",
+          "checked_at": "2026-11-11",
+          "note": "虚构示例，假设作者明确说明未发布代码。"
         },
         "datasets": [
           {
