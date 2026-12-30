@@ -4,6 +4,6 @@ interface:
   icon_small: "./assets/research-atlas-icon.png"
   icon_large: "./assets/research-atlas-logo.svg"
   brand_color: "#1D3C6A"
-  default_prompt: "使用 $research-evolution-map，只给一篇论文时从零生成独立回溯图，也可按领域调研。检索前作、后续研究与平行路线，核对方法贡献、局限、代码和复现成本，生成离线技术演进图与文献清单。"
+  default_prompt: "使用 $research-evolution-map，单篇论文默认深度回溯，也可指定快速或扩展。追查前作与后续，独立检索其他路线，核对贡献、局限、代码和复现成本，生成离线演进图与文献清单。也可按领域调研。"
 policy:
   allow_implicit_invocation: false

@@ -8,6 +8,8 @@ id、title（完整标题）、authors（原署名顺序字符串数组）、url
 
 新增记录填 inclusion_reason、route_status（existing/new_branch/bridge）、related_method_ids。aliases、previous_ids、legacy 保存别名、合并身份和无损旧记录。
 
+新建单篇回溯项目用 `metadata.trace_intensity` 记录 quick、deep 或 extended。对照目标版本的文末书目后，在其他论文上填写 `seed_reference`。列入书目为 true，核实未列入为 false，尚未核对为 null。数据库没有返回一篇论文时，不能据此填 false。检索来源与技术关系另记。报告按方法关联的论文去重，排除目标论文。旧项目可不填。
+
 ## methods
 
 id、name、paper_ids（至少一个有效论文）、primary_group、group_ids（含主分类）、tags、aliases、modules；分析字段 problem、mechanism、contributions、value、scenarios、limitations 为字符串或 null。featured 布尔及 featured_reason；classification_basis、verification、provenance、evidence。一文多法写分拆理由，别名不得重复建方法。name 优先采用论文简称或简短技术短语（建议 ≤ 36 字符，清洗裸 LaTeX 数学语法，如 `$L^{2}DGS$` 转为 `L²DGS`），完整标题保存在 paper.title。problem 与 mechanism 分开提炼；只有单句机制概述时将 problem 置 null，不得复制 mechanism 充当 problem。

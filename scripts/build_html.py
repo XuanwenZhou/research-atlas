@@ -4,7 +4,7 @@ import datetime as dt
 import json
 from collections import Counter
 from pathlib import Path
-from data_model import read_json, write_json, validate, html_payload, coverage_summary
+from data_model import TRACE_LEVELS, read_json, write_json, validate, html_payload, coverage_summary, trace_sources
 from export_bibliography import export
 
 def build(data, output, strict=False):
@@ -56,9 +56,18 @@ def build(data, output, strict=False):
             note = review.get(gid) or ('已有标注' if marked[gid] else '尚无复核记录')
             branch_lines.append(f"| {group['name']} | {by_group[gid]} | {marked[gid]} | {note} |")
     budgets = sum(any(r.get(k) for k in ('training', 'inference', 'calls')) for r in resources)
+    trace_notes = []
+    if 'target_method_id' in data['metadata'] and 'trace_intensity' in data['metadata']:
+        level = TRACE_LEVELS[data['metadata']['trace_intensity']]
+        direct, outside, unknown = trace_sources(data)
+        trace_notes = ['', '## 单篇回溯', '',
+                       f"{level['label']}回溯。检索计划最多 {level['depth']} 层，实际范围见下方检索日志。",
+                       f'除目标论文外，入图 {direct + outside + unknown} 篇。原文引用 {direct} 篇，书目外补入 {outside} 篇，尚未核对 {unknown} 篇。',
+                       '按入图论文去重。是否被引用与是否存在技术继承分别核实。']
     md = ['# 文献检索与核验报告', '', f"领域：{data['metadata'].get('domain', '')}",
           f"检索截止：{data['metadata'].get('search_cutoff') or '未记录'}", f"构建时间（UTC）：{dt.datetime.now(dt.timezone.utc).isoformat()}",
           '', '## 实际数据', '', *[f'- {k}: {v}' for k, v in counts.items()],
+          *trace_notes,
           '', '## 标注与复现资料', '',
           f"领域开创 {marks['field']} 项，分支开创 {marks['branch']} 项，关键突破 {marks['breakthrough']} 项。",
           f"官方仓库 {statuses['official']} 项，第三方复现 {statuses['third_party']} 项，作者明确未开源 {statuses['not_open']} 项，"

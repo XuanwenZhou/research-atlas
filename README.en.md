@@ -110,8 +110,16 @@ then rebuild the HTML atlas and bibliography exports.
 
 **Start with just one PDF, link, or title.** The Skill reads the paper, searches for related work and builds a standalone map. No existing atlas or project file is required.
 
+| Trace intensity | Research question | Search scope |
+|---|---|---|
+| Quick | Which earlier methods and alternatives should I read first? | One hop and one independent topic query |
+| **Deep (default)** | How did the main techniques evolve across papers? | Up to three hops and three topic queries |
+| Extended | Where did the branches diverge, and what alternatives emerged? | Up to five hops and five topic queries, plus surveys and venue proceedings |
+
+Ask for a level in plain language. Each level checks earlier and later work and searches beyond the target bibliography. New maps require evidence from the body of each included paper. The report counts papers listed in the target bibliography, papers found outside it and papers awaiting comparison. An arrow requires evidence of a technical relationship.
+
 ```text
-Use $research-evolution-map to trace this paper’s predecessors, later improvements,
+Use $research-evolution-map for an extended trace of this paper’s predecessors, later improvements,
 and parallel approaches. Identify foundational work and breakthroughs where evidence
 supports them. Check code, weights, compute, datasets, and model usage.
 ```

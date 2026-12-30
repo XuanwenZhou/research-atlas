@@ -5,6 +5,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlparse
+from data_model import trace_sources
 from trace_paper import trace
 from start_trace import identify, discover, start
 from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
@@ -413,6 +416,157 @@ class PipelineTests(unittest.TestCase):
             self.data['metadata']['search_log'].append({'milestone_review': {'representation': '抽查相关论文'}})
             build(self.data, Path(folder) / 'index.html')
             self.assertIn('抽查相关论文', (Path(folder) / 'verification-report.md').read_text(encoding='utf-8'))
+
+class DiscoveryTests(unittest.TestCase):
+    @staticmethod
+    def index(url):
+        args = parse_qs(urlparse(url).query)
+        if 'query.title' in args:
+            return {'message': {'total-results': 1, 'items': [dict(title=['Other solution'], DOI='10.1000/b')]}}
+        if 'filter' in args:
+            field, values = args['filter'][0].split(':')
+            if field == 'cites':
+                return dict(results=[], meta=dict(count=0))
+            return dict(results=[dict(id=w, title='Texture method '+w) for w in values.split('|')])
+        if 'search' in args:
+            return dict(results=[dict(id='W1', title='Seed', referenced_works=['W2'])])
+        n = int(url.rsplit('W', 1)[1])
+        return dict(id=f'W{n}', title=f'Texture method W{n}', referenced_works=['W1', f'W{n+1}'])
+
+    def test_depth_limits_cycles_and_independent_search(self):
+        for level, hops in [('quick', 1), ('deep', 3), ('extended', 5)]:
+            with self.subTest(level=level):
+                q = discover(identify('Seed'), get=self.index, intensity=level, queries=['Texture', 'texture'])
+                self.assertEqual(q['queries'], ['texture'])
+                self.assertEqual(q['summary']['max_hop'], hops)
+                self.assertEqual([x['id'] for x in q['expanded']], [f'W{n+1}' for n in range(hops)])
+                self.assertEqual(q['summary']['topic_hits'], 1)
+                self.assertEqual(len(q['candidates']), hops + 1)
+                self.assertNotIn('W1', [r.get('id') for r in q['candidates']])
+                self.assertTrue(any(r.get('title') == 'Other solution' for r in q['candidates']))
+                self.assertEqual(len([x for x in q['requests'] if 'cites' in x['url']]), hops)
+
+    def test_width_spreads_across_queries_and_skips_retracted(self):
+        def get(url):
+            if 'search=' in url:
+                return dict(results=[dict(id='W1', title='Seed', referenced_works=[f'W{i}' for i in range(2, 9)])])
+            if 'ids.openalex' in url:
+                return dict(results=[dict(id=f'W{i}', title='Texture' if i<8 else 'Rendering', is_retracted=i==2)
+                                     for i in range(2, 9)])
+            return self.index(url)
+        q = discover(identify('Seed'), get=get, queries=['texture', 'rendering'])
+        self.assertEqual([x['id'] for x in q['expanded'] if x['depth']==1], ['W3', 'W8', 'W4'])
+
+    def test_anchors_and_query_budget(self):
+        q = discover(identify('Seed'), get=self.index, anchors=['W8'], queries=['texture'])
+        self.assertEqual(q['expanded'][1]['id'], 'W8')
+        with self.assertRaises(ValueError):
+            discover(identify('Seed'), get=self.index, anchors=['W8'], intensity='quick')
+        with self.assertRaises(ValueError):
+            discover(identify('Seed'), get=self.index, anchors=['arbitrary text'])
+
+    def test_crossref_fallback_and_reference_recovery(self):
+        def limited(url):
+            if 'openalex' in url:
+                raise HTTPError(url, 429, 'limited', {}, None)
+            if 'query.title' in url:
+                return self.index(url)
+            return dict(message=dict(DOI='10.1000/a', title=['Seed'], reference=[
+                dict(DOI='https://doi.org/10.1000/B'), dict(unstructured='Author. arXiv:1508.06576v2')]))
+        q = discover(identify('10.1000/a'), get=limited, intensity='quick', queries=['material'])
+        self.assertEqual(q['match']['title'], 'Seed')
+        self.assertEqual(q['summary']['records'], 2)
+        self.assertEqual(q['candidates'][1]['doi'], '10.48550/arxiv.1508.06576')
+        self.assertEqual([s['route'] for s in q['candidates'][0]['sources']], ['reference', 'topic'])
+        self.assertTrue(any('429' in g for g in q['gaps']))
+
+    def test_page_budgets(self):
+        def get(url):
+            if 'cites' in url:
+                page = int(parse_qs(urlparse(url).query)['page'][0])
+                return dict(results=[dict(id=f'W{page*100+n}', title='Citing') for n in range(50)], meta=dict(count=200))
+            if 'query.title' in url:
+                start = int(parse_qs(urlparse(url).query)['offset'][0])
+                return dict(message={'total-results': 200, 'items': [dict(DOI=f'10.1000/{start+n}', title=['Topic']) for n in range(50)]})
+            return self.index(url)
+        for level, count in [('quick', 50), ('deep', 100), ('extended', 200)]:
+            q = discover(identify('Seed'), get=get, intensity=level, queries=['disjoint'])
+            self.assertEqual(len(q['citations']), count)
+            self.assertEqual(q['summary']['topic_hits'], count)
+            self.assertEqual(any('页上限' in g for g in q['gaps']), count < 200)
+
+    def test_distinct_origins_share_a_candidate(self):
+        def get(url):
+            if 'ids.openalex' in url:
+                return dict(results=[])
+            if url.endswith('/W2'):
+                return dict(id='W2', doi='https://doi.org/10.1000/b', title='Other solution')
+            if url.endswith('/10.1000/b'):
+                return dict(message={'DOI': '10.1000/b'})
+            return self.index(url)
+        q = discover(identify('Seed'), get=get, queries=['term'], anchors=['W2'])
+        self.assertEqual(len(q['candidates']), 1)
+        self.assertEqual({s['route'] for s in q['candidates'][0]['sources']}, {'anchor', 'topic', 'reference'})
+
+    def test_paging_partial_failure_keeps_completed_work(self):
+        def get(url):
+            if 'cites' in url:
+                if 'page=2&' in url:
+                    raise OSError('timeout')
+                return dict(results=[dict(id=f'W{n}', title='Citing paper') for n in range(10,60)], meta=dict(count=73))
+            return self.index(url)
+        q = discover(identify('Seed'), get=get, queries=['material'])
+        self.assertEqual(len(q['citations']), 50)
+        self.assertTrue(any('timeout' in s for s in q['gaps']))
+        self.assertEqual(q['references'], ['W2'])
+        self.assertEqual(q['summary']['topic_hits'], 1)
+
+    def test_ambiguous_seed_does_not_block_independent_search(self):
+        def get(url):
+            if 'search=' in url:
+                return dict(results=[dict(title='Seed', id=k) for k in ('W1', 'W2')])
+            return self.index(url)
+        q = discover(identify('Seed'), get=get, intensity='quick', queries=['test'])
+        self.assertNotIn('match', q)
+        self.assertEqual(q['candidates'][0]['title'], 'Other solution')
+        self.assertFalse(q['expanded'])
+
+    def test_private_pdf_with_title_never_sent(self):
+        q = discover(dict(source_id='local-pdf', title='Private title'), get=lambda url: self.fail(url))
+        self.assertTrue(q['gaps'])
+        self.assertNotIn('Private title', json.dumps(q))
+
+    def test_report_counts_mapped_papers_and_abstracts_stay_out(self):
+        d = read_json(ROOT / 'examples/scaffold-gs/project-data.json')
+        d['metadata']['trace_intensity'] = 'deep'
+        self.assertEqual(trace_sources(d), (0, 0, 4))
+        self.assertIn('trace_sources', {i['code'] for i in validate(d)['warnings']})
+        for paper in d['papers']:
+            paper['seed_reference'] = True
+        self.assertIn('trace_scope', {i['code'] for i in validate(d)['warnings']})
+        other = next(m for m in d['methods'] if m['id'] != d['metadata']['target_method_id'])
+        paper = next(p for p in d['papers'] if p['id'] in other['paper_ids'])
+        paper['seed_reference'] = False
+        self.assertEqual(trace_sources(d), (3, 1, 0))
+        with tempfile.TemporaryDirectory() as tmp:
+            build(d, Path(tmp) / 'index.html')
+            report = (Path(tmp) / 'verification-report.md').read_text(encoding='utf-8')
+            self.assertIn('原文引用 3 篇，书目外补入 1 篇', report)
+        for e in other['evidence']:
+            e['access_level'] = 'abstract'
+        self.assertIn('trace_full_text', {i['code'] for i in validate(d)['errors']})
+        paper['seed_reference'] = 'false'
+        self.assertIn('seed_reference', {i['code'] for i in validate(d)['errors']})
+
+    def test_merge_preserves_negative_bibliography_check(self):
+        d = read_json(ROOT / 'assets/example-data.json')
+        a = d['papers'][0]
+        d['papers'].append(dict(a, id='copy', seed_reference=False))
+        merged = merge_papers(d, {'copy': a['id']})
+        self.assertIs(merged['papers'][0]['seed_reference'], False)
+        a['seed_reference'] = True
+        with self.assertRaises(ValueError):
+            merge_papers(d, {'copy': a['id']})
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

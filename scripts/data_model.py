@@ -11,6 +11,23 @@ STATUS = {'verified', 'partial', 'pending', 'disputed'}
 TYPES = {'direct', 'extension', 'borrow', 'theme'}
 ID = re.compile(r'^[A-Za-z0-9_.:-]+$')
 
+# Depth counts search hops from the seed, never generations of verified inheritance.
+TRACE_LEVELS = {
+    'quick': dict(label='快速', depth=1, width=0, pages=1, queries=1),
+    'deep': dict(label='深度', depth=3, width=3, pages=2, queries=3),
+    'extended': dict(label='扩展', depth=5, width=5, pages=4, queries=5),
+}
+
+
+def trace_sources(data):
+    """Count mapped papers once, using a human comparison with the seed bibliography."""
+    target = data['metadata']['target_method_id']
+    seed = {p for m in data['methods'] if m['id'] == target for p in m['paper_ids']}
+    included = {p for m in data['methods'] for p in m['paper_ids']} - seed
+    flags = [p.get('seed_reference') for p in data['papers'] if p['id'] in included]
+    return tuple(sum(flag is value for flag in flags) for value in (True, False, None))
+
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
@@ -289,6 +306,8 @@ def validate(data):
         loc = 'papers.' + ident
         if not p.get('title'):
             issue('error', 'title', loc, '缺少论文标题')
+        if p.get('seed_reference') is not None and not isinstance(p['seed_reference'], bool):
+            issue('error', 'seed_reference', loc, '是否列入目标论文的参考文献须为 true、false 或 null')
         if not isinstance(p.get('authors'), list) or any(not isinstance(a, str) for a in p.get('authors', [])):
             issue('error', 'authors', loc, 'authors 必须为姓名数组')
         elif not p['authors']:
@@ -437,9 +456,22 @@ def validate(data):
             issue('error', 'trace_target', loc, '单篇回溯的目标方法不存在')
         elif not has_paper_evidence(tables['methods'][target]):
             issue('error', 'trace_seed', loc, '请先核对目标论文并记录摘要或正文依据')
+        if 'trace_intensity' in meta:
+            level = meta['trace_intensity']
+            if not isinstance(level, str) or level not in TRACE_LEVELS:
+                issue('error', 'trace_intensity', 'metadata', '回溯强度须为 quick、deep 或 extended')
+            elif not errors:
+                direct, outside, unknown = trace_sources(data)
+                if unknown:
+                    issue('warning', 'trace_sources', 'papers', f'有 {unknown} 篇入图论文尚未与目标论文的文末书目核对')
+                if direct and not outside and not unknown and level != 'quick':
+                    issue('warning', 'trace_scope', 'papers', '入图论文均在原文书目内，请复查独立检索结果并说明取舍')
         for mid, method in tables['methods'].items():
             if mid != target and not has_paper_evidence(method):
                 issue('error', 'trace_candidate', 'methods.' + mid, '未核对原文或摘要的工作请保留在候选文件中')
+            elif ('trace_intensity' in meta and (mid != target or len(tables['methods']) > 1)
+                  and not any(primary_text(e) for e in method.get('evidence') or [])):
+                issue('error', 'trace_full_text', 'methods.' + mid, '多篇回溯图中的每个方法须有正文依据，仅读摘要的工作保留在候选中')
         if any(not verified_technical(e) for e in tables['edges'].values()):
             issue('error', 'trace_edge', 'edges', '独立回溯仅画有原文依据的技术关系，其他线索保留在候选文件中')
         if not any(target in (e.get('source'), e.get('target')) for e in tables['edges'].values()):
@@ -598,6 +630,8 @@ def merge_papers(data, plan):
     for old, kept in plan.items():
         clusters.setdefault(kept, [by_id[kept]]).append(by_id[old])
     for kept, cluster in clusters.items():
+        if len({p['seed_reference'] for p in cluster if p.get('seed_reference') is not None}) > 1:
+            raise ValueError(f'{kept}: 目标论文书目核对结论冲突，先人工核对')
         for field, normalizer in [('doi', doi_key), ('arxiv_id', arxiv_key)]:
             values = {normalizer(p.get(field)) for p in cluster if p.get(field)}
             if len(values) > 1:
@@ -607,7 +641,9 @@ def merge_papers(data, plan):
         b.setdefault('merged_records', []).append(copy.deepcopy(a))
         b['previous_ids'] = list(dict.fromkeys(b.get('previous_ids', []) + [old] + a.get('previous_ids', [])))
         for key, value in a.items():
-            if key != 'id' and not b.get(key) and value:
+            if key == 'seed_reference' and b.get(key) is None:
+                b[key] = value
+            elif key != 'id' and not b.get(key) and value:
                 b[key] = value
         for key in ('provenance', 'evidence', 'aliases'):
             vals = b.get(key, []) + a.get(key, [])

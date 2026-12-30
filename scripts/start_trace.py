@@ -1,14 +1,10 @@
-"""Start an independent paper trace. Optional OpenAlex results stay outside the map."""
+"""Start an independent paper trace. Optional search results stay outside the map."""
 import argparse
-import json
 import re
 from pathlib import Path
-from urllib.parse import urlencode, urlparse, quote
-from urllib.request import Request, urlopen
 
-from data_model import arxiv_key, doi_key, title_key, valid_url, write_json
-
-API = 'https://api.openalex.org/works'
+from data_model import TRACE_LEVELS, arxiv_key, doi_key, valid_url, write_json
+from trace_search import discover
 
 
 def identify(seed, title=None):
@@ -40,57 +36,7 @@ def identify(seed, title=None):
     return ref
 
 
-def fetch(url):
-    with urlopen(Request(url, headers={'User-Agent': 'ResearchAtlas/1.2'}), timeout=15) as r:
-        return json.load(r)
-
-
-def candidate(work):
-    entry = {k: work.get(k) for k in ('id', 'title', 'publication_year', 'doi', 'is_retracted')}
-    entry['authors'] = [a['author']['display_name'] for a in work.get('authorships') or []
-                        if (a.get('author') or {}).get('display_name')]
-    return entry
-
-
-def discover(ref, get=fetch):
-    """Retrieve leads only. Accept a unique exact title match or a persistent identifier."""
-    queue = dict(matches=[], references=[], citations=[], related=[], gaps=[])
-    doi = ref.get('doi')
-    if ref.get('arxiv_id'):
-        doi = '10.48550/arXiv.' + ref['arxiv_id']
-    try:
-        if doi:
-            work = get(API + '/https://doi.org/' + quote(doi, safe='/'))
-        elif ref.get('title'):
-            results = get(API + '?' + urlencode({'search': ref['title'], 'per_page': 5}))['results']
-            queue['matches'] = [candidate(r) for r in results]
-            exact = [r for r in results if title_key(r.get('title')) == title_key(ref['title'])]
-            if len(exact) != 1:
-                queue['gaps'].append('题名未唯一匹配，请对照正文和作者核对候选。')
-                return queue
-            work = exact[0]
-        else:
-            queue['gaps'].append('请先阅读原文，提取题名或公开标识后再查索引。')
-            return queue
-        queue['match'] = candidate(work)
-        if ref.get('title') and title_key(work.get('title')) != title_key(ref['title']):
-            queue['gaps'].append('索引题名与输入不一致，请核对版本。')
-            return queue
-        queue['references'] = work.get('referenced_works') or []
-        queue['related'] = work.get('related_works') or []
-        wid = urlparse(work['id']).path.strip('/')
-        if not re.fullmatch(r'W\d+', wid):
-            raise ValueError('无效的 OpenAlex 记录')
-        result = get(API + '?' + urlencode({'filter': 'cites:' + wid, 'per_page': 50}))
-        queue['citations'] = [candidate(r) for r in result['results']]
-        if result.get('meta', {}).get('count', 0) > len(queue['citations']):
-            queue['gaps'].append('前向引用仅取首页，需继续分页或按机制补检。')
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
-        queue['gaps'].append(f'索引查询未完成，请从论文和其他来源补查。{exc}')
-    return queue
-
-
-def start(ref, name=None, scope=None):
+def start(ref, name=None, scope=None, intensity='deep'):
     title = ref.get('title')
     if not title:
         raise ValueError('尚未获得题名。请由 Skill 读取 PDF 或链接，用 --title 传入原文题名。')
@@ -100,7 +46,7 @@ def start(ref, name=None, scope=None):
     if ref.get('source_id') or ref.get('url'):
         paper['provenance'] = [{k: ref[k] for k in ('source_id', 'url') if k in ref}]
     return dict(
-        metadata=dict(schema_version='1.0', domain=topic, target_method_id='seed',
+        metadata=dict(schema_version='1.0', domain=topic, target_method_id='seed', trace_intensity=intensity,
                       search_cutoff=None, coverage_limitations=None, search_log=[]),
         papers=[paper], surveys=[], edges=[], research_tracks=[],
         groups=[dict(id='line', name=scope or '技术主线', representative_method_ids=[])],
@@ -114,26 +60,36 @@ def main():
     parser.add_argument('--title', help='Title read from the paper, required for unresolved links and PDFs')
     parser.add_argument('--name', help='Short method name')
     parser.add_argument('--scope', help='Research question or branch')
-    parser.add_argument('--discover', action='store_true', help='Query OpenAlex by public identifier or title')
+    parser.add_argument('--intensity', choices=TRACE_LEVELS, default='deep', help='Search budget (default: deep)')
+    parser.add_argument('--discover', action='store_true', help='Query OpenAlex and Crossref with public inputs')
+    parser.add_argument('--query', action='append', default=[], help='Independent topic search, repeatable')
+    parser.add_argument('--anchor', action='append', default=[], help='Priority paper DOI or OpenAlex ID, repeatable')
     parser.add_argument('--output', type=Path, required=True, help='New project JSON path')
     args = parser.parse_args()
+    if (args.query or args.anchor) and not args.discover:
+        parser.error('--query 和 --anchor 需显式启用 --discover')
     leads = args.output.with_suffix('.candidates.json')
     try:
         if args.output.exists() or (args.discover and leads.exists()):
             raise ValueError('输出文件已存在，请使用新的项目路径')
         ref = identify(args.seed, args.title)
         if args.discover:
-            queue = discover(ref)
+            if ref.get('source_id') == 'local-pdf':
+                raise ValueError('本地 PDF 保持离线。如论文已公开，请改用公开题名或 DOI 执行 --discover。')
+            queue = discover(ref, intensity=args.intensity, queries=args.query, anchors=args.anchor)
             match_title = queue.get('match', {}).get('title')
-            if not ref.get('title') and not match_title:
-                raise ValueError('未获得题名，请从原文读取后使用 --title。' + ' '.join(queue['gaps']))
             write_json(leads, queue)
-            print(f"候选文件 {leads}，参考文献 {len(queue['references'])}，前向引用 {len(queue['citations'])}，相近工作 {len(queue['related'])}")
-            for gap in queue['gaps']:
+            if not ref.get('title') and not match_title:
+                raise ValueError(f'未获得题名，请从原文读取后使用 --title。检索记录已保留在 {leads}')
+            stats = queue['summary']
+            print(f"{TRACE_LEVELS[args.intensity]['label']}回溯，展开 {stats['expanded']} 篇，"
+                  f"候选记录 {stats['records']} 条，其中 {stats['with_text']} 条含题名或引文。"
+                  f"检索缺口 {len(queue['gaps'])} 项。详见 {leads}")
+            for gap in queue['gaps'][:3]:
                 print(gap)
             if not ref.get('title'):
                 ref['title'] = match_title
-        write_json(args.output, start(ref, args.name, args.scope))
+        write_json(args.output, start(ref, args.name, args.scope, args.intensity))
         print(f'已建立独立调研项目 {args.output}。请继续核对原文与相关工作。')
     except (OSError, ValueError) as exc:
         parser.exit(1, str(exc) + '\n')
