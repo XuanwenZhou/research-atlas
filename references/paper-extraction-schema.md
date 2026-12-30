@@ -46,3 +46,30 @@ metadata：schema_version="1.0"、domain、title、description、version、searc
 - `methods[].reproduction` 保存代码、复现概览、训练、推理、数据规模和调用费用，详见[复现指南](reproduction.md)。来源类型可补 project、repository 和官方价目表。
 - `metadata.target_method_id` 指定独立图的目标方法。每个方法都应在 `evidence` 中提供原始论文的正文或摘要位置。全图限于已核事实技术边，可以保留没有连线的并行方法。
 - `research_tracks[].target_method_id` 指定已有库专题的目标，必须属于 `method_ids`。省略 groups 与 assignments 时复用全域分类。专题仅显示有原文依据的已核技术边，全域数据保持不变。
+
+## 持续调研批次
+
+由 Codex 根据已核材料生成 `batch.json`。下例复用库内方法，演示在重读时修订判断，实际检索范围与日期按本轮填写。
+
+~~~json
+{
+  "id": "round-02",
+  "date": "2026-12-30",
+  "domain": "三维表示与压缩",
+  "inputs": ["hac-paper"],
+  "search": {"scope": "复读 HAC 和 Scaffold-GS 的方法段落"},
+  "focus": [{"method_id": "hac", "reference_checks": {"seed-paper": true}}],
+  "review": [{
+    "group_id": "compression",
+    "methods": ["hac", "seed"],
+    "finding": "HAC 这里改变的是锚点属性的编码方式，保留锚点表示。",
+    "question": "固定渲染质量后，哪些属性贡献了主要的空间节省？"
+  }]
+}
+~~~
+
+- `inputs` 只列用户本轮补充且已核对的论文 ID。`review` 的每项判断对应分支、方法和可选的下一步问题。原文位置在方法与关系记录中。每轮加到 `metadata.study_rounds`，同一批次不能重复提交。
+- 当正文证据回答了旧问题，在对应的 `review` 条目里用 `resolves` 数组逐条列出原待核问题，在 `finding` 写明结论。已解答的问题移出待核清单，在核验报告中保留。部分解决时把剩余问题写入本轮 `unresolved`。
+- 新记录按原格式放进 `papers`、`methods`、`groups`、`edges`。候选重复须先核对。改旧记录用 `edits`，每项包含 `table`、`id`、`before` 和 `after`。前后只列同一组要改的字段，旧值必须和项目一致，新增字段的旧值为 null。改写机制、贡献或局限时一并更新 evidence，旧记录保留在 change_log 中。
+- `focus` 指定可切换的论文入口。可带 name、definition、intensity 和额外并列的 `parallel` 方法 ID。`reference_checks` 按论文 ID 分别记录该起点书目中有（true）或没有（false）的工作，未核的键省略。旧 `seed_reference` 仅描述最初的论文。书目和技术关系分开统计。
+- 从单篇项目继续时，原范围会保留为首个专题。之后仅对 `atlas_trace` 标记的专题重算前驱和后继。未托管的人工专题不变。可选字段还有 description、version、coverage_limitations 和本轮追加的 unresolved。

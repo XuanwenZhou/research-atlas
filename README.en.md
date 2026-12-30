@@ -100,13 +100,14 @@ and generate the interactive HTML atlas, structured JSON, bibliography exports, 
 
 You receive a self-contained **HTML atlas**, an incrementally updatable **project JSON**, **CSV/BibTeX bibliographies**, plus a retrieval verification report and an unverified-items checklist.
 
-To incrementally update an existing project with newly collected papers:
+**Keep adding papers to the same atlas.** Send the next papers in the current project. Each round revisits prior conclusions and identifies questions that still need evidence. In a new conversation, include the complete project JSON or the previous HTML.
 
 ```text
-Use $research-evolution-map with our existing project JSON and this new batch of papers.
-Add the new methods, taxonomy assignments, and evidence-backed relations while preserving all existing IDs,
-then rebuild the HTML atlas and bibliography exports.
+Use $research-evolution-map to continue our last study with these two papers.
+Revisit the branches and check how the new work relates to earlier methods.
 ```
+
+For example, adding HAC and Octree-GS to a study of Scaffold-GS shows how anchors support both compression and distance-dependent detail. Switch between the full atlas and each paper’s trace. The [review report and complete project](references/research-workflow.md#持续调研) retain the reasoning behind each revision.
 
 **Start with just one PDF, link, or title.** The Skill reads the paper, searches for related work and builds a standalone map. No existing atlas or project file is required.
 

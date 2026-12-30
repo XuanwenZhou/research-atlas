@@ -28,6 +28,15 @@ def trace_sources(data):
     return tuple(sum(flag is value for flag in flags) for value in (True, False, None))
 
 
+def track_sources(data, track):
+    """A bibliography check belongs to one starting paper, not to the whole atlas."""
+    by_id = {m['id']: m['paper_ids'] for m in data['methods']}
+    included = {p for mid in track['method_ids'] for p in by_id[mid]}
+    included.difference_update(by_id[track['target_method_id']])
+    flags = [track['reference_checks'].get(p) for p in included]
+    return tuple(sum(flag is value for flag in flags) for value in (True, False, None))
+
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
@@ -217,6 +226,18 @@ def validate_details(method, loc, issue):
                 number(row, 'minutes', positive=True)
                 number(row, 'gpu_hour_cny')
 
+    budget = r.get('call_budget')
+    if budget is not None:
+        if (not isinstance(budget, dict) or not text(budget.get('model'))
+                or not text(budget.get('usage_source')) or not text(budget.get('price_scope'))
+                or not budget.get('price_date') or not date_ok(budget['price_date'])):
+            error('call_budget', '按总次数估价须记录模型、用量依据、价格日期及适用范围')
+        else:
+            for k in ('per_task', 'tasks'):
+                number(budget, k, integer=True, positive=True, required=True)
+            number(budget, 'input_limit', integer=True, positive=True)
+            for k in ('input_usd_per_million', 'output_usd_per_million'):
+                number(budget, k, required=True)
     calls = r.get('calls')
     if calls is not None:
         if not isinstance(calls, dict) or not text(calls.get('basis')) or not calls.get('models'):
@@ -486,9 +507,62 @@ def validate(data):
         empty_recent = [r['name'] for r in cov['rows'] if r['total'] > 0 and sum(r['recent'].values()) == 0]
         if empty_recent:
             issue('warning', 'recent_coverage_gap', 'methods', f"以下一级方向在近三年({cov['recent_years'][0]}–{cov['recent_years'][-1]})收录为 0，请核查是否遗漏近年补检：{', '.join(empty_recent)}")
+    rounds = meta.get('study_rounds', [])
+    if not isinstance(rounds, list):
+        issue('error', 'study_round', 'metadata', '调研轮次须为数组')
+        rounds = []
+    seen_rounds = set()
+    for index, r in enumerate(rounds):
+        loc = f'metadata.study_rounds[{index}]'
+        if (not isinstance(r, dict) or not isinstance(r.get('id'), str) or not r['id'].strip()
+                or r['id'] in seen_rounds or not r.get('date') or not date_ok(r['date'])
+                or not isinstance(r.get('inputs'), list) or not r['inputs']
+                or not isinstance(r.get('review'), list) or not r['review']
+                or not isinstance(r.get('added', {}), dict)):
+            issue('error', 'study_round', loc, '须记录本轮批次、日期、输入论文和分支判断')
+            continue
+        seen_rounds.add(r['id'])
+        ref(r['inputs'], tables['papers'], loc)
+        covered = set()
+        for entry in r['review']:
+            if (not isinstance(entry, dict) or not isinstance(entry.get('finding'), str)
+                    or not entry['finding'].strip() or not isinstance(entry.get('methods'), list)
+                    or not entry['methods'] or not isinstance(entry.get('question', ''), str)
+                    or not isinstance(entry.get('resolves', []), list)
+                    or any(not isinstance(q, str) or not q.strip() for q in entry.get('resolves', []))):
+                issue('error', 'branch_review', loc, '分支判断须说明依据哪些工作修订了什么认识')
+                continue
+            ref([entry.get('group_id')], tables['groups'], loc)
+            ref(entry['methods'], tables['methods'], loc)
+            for mid in entry['methods']:
+                m = tables['methods'].get(mid) if isinstance(mid, str) else None
+                if m and isinstance(m.get('paper_ids'), list):
+                    covered.update(pid for pid in m['paper_ids'] if isinstance(pid, str))
+        if any(not isinstance(p, str) or p not in covered for p in r['inputs']):
+            issue('error', 'branch_review', loc, '每篇补充论文须参与至少一项判断')
+    targets = set()
     for tid, t in tables['research_tracks'].items():
         loc = 'research_tracks.' + tid
         ref(t.get('method_ids', []), tables['methods'], loc)
+        if t.get('atlas_trace'):
+            checks = t.get('reference_checks')
+            target = t.get('target_method_id')
+            if (not isinstance(target, str) or target in targets or not isinstance(checks, dict)
+                    or not isinstance(t.get('method_ids'), list)
+                    or any(not isinstance(v, bool) for v in checks.values())
+                    or t.get('intensity', 'deep') not in tuple(TRACE_LEVELS)):
+                issue('error', 'track_checks', loc, '起点、强度或逐篇书目核对记录无效')
+            else:
+                targets.add(target)
+                ref(list(checks), tables['papers'], loc)
+            ref(t.get('parallel', []), tables['methods'], loc)
+            if not errors and target in tables['methods']:
+                unknown = track_sources(data, t)[2]
+                if unknown:
+                    issue('warning', 'trace_sources', loc, f'本专题有 {unknown} 篇尚未核对起点书目')
+                for mid in t['method_ids']:
+                    if not any(primary_text(e) for e in (tables['methods'][mid].get('evidence') or [])):
+                        issue('error', 'trace_full_text', loc, '回溯成员须有正文依据 ' + mid)
         if 'target_method_id' in t:
             target = t['target_method_id']
             if not isinstance(target, str) or not isinstance(t.get('method_ids'), list) or target not in t['method_ids']:
@@ -660,6 +734,17 @@ def merge_papers(data, plan):
         mark = m.get('milestone')
         if mark:
             mark['paper_id'] = plan.get(mark['paper_id'], mark['paper_id'])
+    for r in result['metadata'].get('study_rounds', []):
+        r['inputs'] = list(dict.fromkeys(plan.get(pid, pid) for pid in r['inputs']))
+    for t in result['research_tracks']:
+        if t.get('atlas_trace'):
+            checks = {}
+            for pid, flag in t['reference_checks'].items():
+                key = plan.get(pid, pid)
+                if key in checks and checks[key] != flag:
+                    raise ValueError('同一专题的书目核对结果冲突 ' + key)
+                checks[key] = flag
+            t['reference_checks'] = checks
     result['metadata'].setdefault('paper_id_redirects', {}).update(plan)
     result['metadata'].setdefault('change_log', []).append(dict(action='merge_papers', redirects=plan))
     return result

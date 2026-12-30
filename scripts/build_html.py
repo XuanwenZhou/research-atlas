@@ -4,8 +4,41 @@ import datetime as dt
 import json
 from collections import Counter
 from pathlib import Path
-from data_model import TRACE_LEVELS, read_json, write_json, validate, html_payload, coverage_summary, trace_sources
+from data_model import (TRACE_LEVELS, read_json, write_json, validate, html_payload,
+                        coverage_summary, trace_sources, track_sources)
 from export_bibliography import export
+
+
+def study_notes(data):
+    rounds = data['metadata'].get('study_rounds', [])
+    if not rounds:
+        return []
+    methods = {m['id']: m['name'] for m in data['methods']}
+    groups = {g['id']: g['name'] for g in data['groups']}
+    titles = {p['id']: p['title'] for p in data['papers']}
+    lines = ['', '## 分支认识如何变化', '']
+    for i, r in reversed(list(enumerate(rounds, 1))):
+        lines += [f"### 第 {i} 次补充 · {r['date']}", '', '本轮材料包括 ' + '、'.join(titles[p] for p in r['inputs']), '']
+        added = r.get('added', {})
+        if added:
+            lines += [f"本轮新增 {added.get('papers', 0)} 篇论文、{added.get('methods', 0)} 项方法、"
+                      f"{added.get('groups', 0)} 个分类和 {added.get('edges', 0)} 条关系。", '']
+        for entry in r['review']:
+            names = '、'.join(methods[m] for m in entry['methods'])
+            lines.append(f"- **{groups[entry['group_id']]}**　{entry['finding']}（{names}）")
+            for question in entry.get('resolves', []):
+                lines.append('  - 已回答的旧问题　' + question)
+            if entry.get('question'):
+                lines.append('  - 后续问题　' + entry['question'])
+        lines.append('')
+    for t in data['research_tracks']:
+        if t.get('atlas_trace'):
+            direct, outside, unknown = track_sources(data, t)
+            lines.append(f"- {methods[t['target_method_id']]} 专题内，原文引用 {direct} 篇，书目外补入 {outside} 篇，尚未核对 {unknown} 篇。")
+    if any(t.get('atlas_trace') for t in data['research_tracks']):
+        lines += ['', '各专题分别排除起点并按论文去重。不同专题可以包含同一篇论文，数量不相加。']
+    return lines
+
 
 def build(data, output, strict=False):
     report = validate(data)
@@ -55,7 +88,7 @@ def build(data, output, strict=False):
         if by_group[gid]:
             note = review.get(gid) or ('已有标注' if marked[gid] else '尚无复核记录')
             branch_lines.append(f"| {group['name']} | {by_group[gid]} | {marked[gid]} | {note} |")
-    budgets = sum(any(r.get(k) for k in ('training', 'inference', 'calls')) for r in resources)
+    budgets = sum(any(r.get(k) for k in ('training', 'inference', 'calls', 'call_budget')) for r in resources)
     trace_notes = []
     if 'target_method_id' in data['metadata'] and 'trace_intensity' in data['metadata']:
         level = TRACE_LEVELS[data['metadata']['trace_intensity']]
@@ -67,7 +100,7 @@ def build(data, output, strict=False):
     md = ['# 文献检索与核验报告', '', f"领域：{data['metadata'].get('domain', '')}",
           f"检索截止：{data['metadata'].get('search_cutoff') or '未记录'}", f"构建时间（UTC）：{dt.datetime.now(dt.timezone.utc).isoformat()}",
           '', '## 实际数据', '', *[f'- {k}: {v}' for k, v in counts.items()],
-          *trace_notes,
+          *trace_notes, *study_notes(data),
           '', '## 标注与复现资料', '',
           f"领域开创 {marks['field']} 项，分支开创 {marks['branch']} 项，关键突破 {marks['breakthrough']} 项。",
           f"官方仓库 {statuses['official']} 项，第三方复现 {statuses['third_party']} 项，作者明确未开源 {statuses['not_open']} 项，"

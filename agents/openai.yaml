@@ -1,9 +1,9 @@
 interface:
   display_name: "Research Atlas｜科研技术图谱"
-  short_description: "从领域或单篇论文追溯技术脉络，核对关键工作与复现条件，生成交互式科研图谱"
+  short_description: "从一篇论文追查技术脉络，随新文献修订分支，生成可持续更新的科研图谱"
   icon_small: "./assets/research-atlas-icon.png"
   icon_large: "./assets/research-atlas-logo.svg"
   brand_color: "#1D3C6A"
-  default_prompt: "使用 $research-evolution-map，单篇论文默认深度回溯，也可指定快速或扩展。追查前作与后续，独立检索其他路线，核对贡献、局限、代码和复现成本，生成离线演进图与文献清单。也可按领域调研。"
+  default_prompt: "使用 $research-evolution-map，单篇论文默认深度回溯，也可指定快速或扩展。若我继续补充论文，请沿用上次项目，核对新旧证据并修订领域分支。保留每个回溯入口，更新代码与复现条件、离线图谱和文献清单。"
 policy:
   allow_implicit_invocation: false

@@ -41,3 +41,5 @@
 - `calls` 含 `basis`、任务数 `tasks`、每任务工具费 `tool_usd` 和 `models[]`。每行写 `name`、每次 `input_tokens`、`output_tokens` 和每百万 Token 美元单价 `input_usd_per_million`、`output_usd_per_million`。单任务调用次数为 `agents × rounds × calls_per_round + retries`，前三项默认 1，额外重试默认 0。逐行计算输入和输出费用后，工具费每任务只加一次，整组费用再乘任务数。
 
 卡片中的试算只改变当前显示。需要保留预算时，将采用的配置和报价依据写入项目文件。
+
+原文仅有平均调用次数时，可在 reproduction 中用 `call_budget` 保存 model、tasks、per_task、usage_source、price_date、price_scope、input_usd_per_million 和 output_usd_per_million。报价分档时填写 input_limit。未填实际或假设的 Token 用量前只显示次数，不给出总价。

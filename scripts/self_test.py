@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
-from data_model import trace_sources
+from data_model import trace_sources, track_sources
+from extend_atlas import extend
 from trace_paper import trace
 from start_trace import identify, discover, start
 from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
@@ -567,6 +568,141 @@ class DiscoveryTests(unittest.TestCase):
         a['seed_reference'] = True
         with self.assertRaises(ValueError):
             merge_papers(d, {'copy': a['id']})
+
+class ContinuedStudyTests(unittest.TestCase):
+    def setUp(self):
+        self.data = read_json(ROOT / 'examples/scaffold-gs/project-data.json')
+        self.group = self.data['methods'][0]['primary_group']
+        self.batch = dict(id='r1', date='2026-12-30', domain='test atlas', inputs=['hac-paper'],
+                          search={'scope': 'test'}, focus=[{'method_id': 'hac'}],
+                          review=[dict(group_id=self.group, methods=['hac'], finding='test finding')])
+
+    def test_convert_and_continue(self):
+        original = copy.deepcopy(self.data)
+        d = extend(self.data, self.batch)
+        self.assertEqual(original, self.data)
+        self.assertNotIn('target_method_id', d['metadata'])
+        self.assertEqual([t['target_method_id'] for t in d['research_tracks']], ['seed', 'hac'])
+        self.assertEqual(len(d['research_tracks'][0]['method_ids']), 5)
+        self.assertNotIn('octree', d['research_tracks'][1]['method_ids'])
+        second = extend(d, dict(self.batch, id='r2'))
+        self.assertEqual(len(second['research_tracks']), 2)
+        self.assertEqual(len(second['metadata']['study_rounds']), 2)
+        with self.assertRaises(ValueError):
+            extend(second, self.batch)
+
+    def test_manual_track_and_decisions_survive(self):
+        manual = trace(self.data, 'seed', name='curated')
+        self.data['research_tracks'].append(manual)
+        self.data['metadata']['review_decisions'] = ['keep']
+        d = extend(self.data, self.batch)
+        self.assertEqual(d['research_tracks'][0], manual)
+        self.assertEqual(d['metadata']['review_decisions'], ['keep'])
+
+    def test_separate_bibliographies_and_report(self):
+        self.data['papers'][0]['seed_reference'] = True
+        self.batch['focus'][0]['reference_checks'] = {'3dgs-paper': False, 'seed-paper': True}
+        d = extend(self.data, self.batch)
+        a, b = d['research_tracks']
+        self.assertEqual(track_sources(d, a), (1, 0, 3))
+        self.assertEqual(track_sources(d, b), (1, 1, 0))
+        with tempfile.TemporaryDirectory() as tmp:
+            build(d, Path(tmp)/'index.html')
+            self.assertEqual(read_json(Path(tmp)/'project-data.json'), d)
+            self.assertIn('test finding', (Path(tmp)/'verification-report.md').read_text(encoding='utf8'))
+        self.batch['focus'][0]['reference_checks']['3dgs-paper'] = True
+        with self.assertRaises(ValueError):
+            extend(d, dict(self.batch, id='r2'))
+
+    def test_reviewed_edits_require_current_value(self):
+        edit = dict(table='groups', id=self.group, before={'name': self.data['groups'][0]['name']},
+                    after={'name': 'updated'})
+        self.batch['edits'] = [edit]
+        d = extend(self.data, self.batch)
+        self.assertEqual(d['groups'][0]['name'], 'updated')
+        self.assertEqual(d['metadata']['change_log'][-1]['edits'], [edit])
+        with self.assertRaises(ValueError):
+            extend(d, dict(self.batch, id='stale'))
+
+    def test_new_paper_updates_existing_path(self):
+        paper = dict(self.data['papers'][0], id='extra-paper', title='test extra', doi=None, arxiv_id=None)
+        method = dict(self.data['methods'][0], id='extra', name='extra', paper_ids=['extra-paper'])
+        method.pop('milestone', None)
+        edge = dict(self.data['edges'][0], id='new', source='hac', target='extra')
+        self.batch.update(papers=[paper], methods=[method], edges=[edge])
+        d = extend(self.data, self.batch)
+        for t in d['research_tracks']:
+            self.assertIn('extra', t['method_ids'])
+            self.assertIn('new', t['global_edge_ids'])
+        edge['claim_basis'] = 'inference'
+        with self.assertRaises(ValueError):
+            extend(self.data, self.batch)
+
+    def test_unread_or_duplicate_papers_stay_out(self):
+        self.batch['papers'] = [dict(self.data['papers'][0], id='repeat')]
+        with self.assertRaisesRegex(ValueError, '相同标识'):
+            extend(self.data, self.batch)
+        self.batch.pop('papers')
+        self.batch['methods'] = [dict(self.data['methods'][0], id='unread', evidence=[])]
+        with self.assertRaisesRegex(ValueError, '正文依据'):
+            extend(self.data, self.batch)
+
+    def test_rewritten_findings_need_fresh_field_evidence(self):
+        method = next(m for m in self.data['methods'] if m['id'] == 'hac')
+        evidence = method['evidence']
+        before = dict(mechanism=method['mechanism'], evidence=evidence)
+        after = dict(mechanism='new finding', evidence=evidence)
+        self.batch['edits'] = [dict(table='methods', id='hac', before=before, after=after)]
+        with self.assertRaisesRegex(ValueError, '更新原文依据'):
+            extend(self.data, self.batch)
+        source = next(e for e in evidence if e['field'] == 'mechanism')
+        after['evidence'] = evidence + [dict(source, summary='new evidence')]
+        d = extend(self.data, self.batch)
+        self.assertEqual(next(m for m in d['methods'] if m['id'] == 'hac')['mechanism'], 'new finding')
+
+    def test_repeated_edge_rejected_on_next_round(self):
+        first = extend(self.data, self.batch)
+        edge = dict(first['edges'][0], id='repeat')
+        with self.assertRaisesRegex(ValueError, '已有同向关系'):
+            extend(first, dict(self.batch, id='r2', edges=[edge]))
+        self.assertEqual(len(first['metadata']['study_rounds']), 1)
+
+    def test_answered_question_stays_in_history(self):
+        self.data['metadata']['unresolved'] = ['first question', 'still open']
+        self.batch['review'][0]['resolves'] = ['first question']
+        self.batch['unresolved'] = ['still open', 'new question']
+        d = extend(self.data, self.batch)
+        self.assertEqual(d['metadata']['unresolved'], ['still open', 'new question'])
+        self.assertEqual(len(self.data['metadata']['unresolved']), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            build(d, Path(tmp)/'index.html')
+            self.assertIn('first question', (Path(tmp)/'verification-report.md').read_text(encoding='utf8'))
+            self.assertNotIn('first question', read_json(Path(tmp)/'unresolved.json')['manual'])
+        with self.assertRaisesRegex(ValueError, '待核问题'):
+            extend(d, dict(self.batch, id='r2'))
+
+    def test_invalid_review_or_target(self):
+        for patch in [dict(inputs=['missing']), dict(review=[]), dict(inputs=['octree-paper']),
+                      dict(focus=[{'method_id': 'missing'}]), dict(focus=[dict(method_id='hac',
+                          reference_checks={'3dgs-paper': 'false'})])]:
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                extend(self.data, dict(self.batch, **patch))
+        d = extend(self.data, self.batch)
+        d['research_tracks'][0]['target_method_id'] = 'missing'
+        self.assertTrue(validate(d)['errors'])
+
+    def test_merge_redirects_batches_and_reference_checks(self):
+        self.batch['focus'][0]['reference_checks'] = {'3dgs-paper': False}
+        d = extend(self.data, self.batch)
+        d['papers'].append(dict(d['papers'][0], id='copy'))
+        d['research_tracks'][1]['reference_checks']['copy'] = True
+        with self.assertRaises(ValueError):
+            merge_papers(d, {'copy': '3dgs-paper'})
+        d['research_tracks'][1]['reference_checks']['copy'] = False
+        merged = merge_papers(d, {'3dgs-paper': 'copy'})
+        self.assertEqual(merged['research_tracks'][1]['reference_checks'], {'copy': False})
+        self.assertFalse(validate(merged)['errors'])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
