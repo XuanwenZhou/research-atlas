@@ -7,6 +7,7 @@ from pathlib import Path
 from data_model import (TRACE_LEVELS, read_json, write_json, validate, html_payload,
                         coverage_summary, trace_sources, track_sources)
 from export_bibliography import export
+from review_relations import review as review_relations
 
 
 def recognition_notes(data):
@@ -72,10 +73,11 @@ def study_notes(data):
     return lines
 
 
-def build(data, output, strict=False):
+def build(data, output, strict=False, *, texts=None):
     report = validate(data)
     if report['errors'] or (strict and report['warnings']):
         raise ValueError(f"Validation failed: {len(report['errors'])} errors, {len(report['warnings'])} warnings: {report['errors'][:3]}")
+    checks = review_relations(data, texts)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     template = (Path(__file__).resolve().parent.parent / 'assets' / 'evolution-map-template.html').read_text(encoding='utf-8')
@@ -86,7 +88,9 @@ def build(data, output, strict=False):
     out = output.parent
     write_json(out / 'project-data.json', data)
     write_json(out / 'groups.json', data['groups'])
-    write_json(out / 'edges.json', dict(edges=data['edges'], research_tracks=[
+    write_json(out / 'relation-review.json', checks)
+    support = data.get('supporting_relations', [])
+    write_json(out / 'edges.json', dict(edges=data['edges'], supporting_relations=support, research_tracks=[
         {k: t[k] for k in ('id', 'target_method_id', 'method_ids', 'global_edge_ids') if k in t}
         | {'edges': t.get('edges', [])} for t in data['research_tracks']]))
     write_json(out / 'validation.json', report)
@@ -133,6 +137,14 @@ def build(data, output, strict=False):
           f"检索截止：{data['metadata'].get('search_cutoff') or '未记录'}", f"构建时间（UTC）：{dt.datetime.now(dt.timezone.utc).isoformat()}",
           '', '## 实际数据', '', *[f'- {k}: {v}' for k, v in counts.items()],
           *trace_notes, *study_notes(data), *recognition_notes(data),
+          '', '## 关系复核', '',
+          f"实现依赖 {sum(e['type'] == 'implementation' for e in support)} 条，"
+          f"评测借鉴 {sum(e['type'] == 'evaluation' for e in support)} 条，均不参与技术回溯。",
+          (f"除项目文字外，扫描了 {len(checks['supplied_papers'])} 篇论文的 {checks['supplied_pages']} 页文本。"
+           if checks['supplied_papers'] else '只扫描了项目文字，未提供逐页正文。'),
+          f"发现 {len(checks['candidates'])} 对提及线索，"
+          f"{len(checks['isolated'])} 个方法没有技术连线。详见[复核清单](relation-review.json)。",
+          '自动检查只提示回读位置。需结合原文区分技术采用、评测、代码复用与实验对照。',
           '', '## 标注与复现资料', '',
           f"领域开创 {marks['field']} 项，分支开创 {marks['branch']} 项，关键突破 {marks['breakthrough']} 项。",
           f"官方仓库 {statuses['official']} 项，第三方复现 {statuses['third_party']} 项，作者明确未开源 {statuses['not_open']} 项，"
@@ -156,9 +168,10 @@ def main():
     p.add_argument('input')
     p.add_argument('--output', required=True)
     p.add_argument('--strict', action='store_true')
+    p.add_argument('--texts', type=Path, help='可选的本地正文，按论文 ID 提供逐页文本')
     a = p.parse_args()
     try:
-        r = build(read_json(a.input), a.output, a.strict)
+        r = build(read_json(a.input), a.output, a.strict, texts=read_json(a.texts) if a.texts else None)
     except (ValueError, OSError, TypeError) as e:
         p.exit(1, str(e) + '\n')
     print(f"Built: {a.output}; warnings={len(r['warnings'])}")

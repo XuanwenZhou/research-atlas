@@ -4,9 +4,10 @@ from copy import deepcopy
 from pathlib import Path
 
 from data_model import (duplicate_candidates, primary_text, read_json, validate,
-                        verified_technical, write_json)
+                        support_evidence, verified_technical, write_json)
 from trace_paper import trace
 from review_atlas import audit
+from review_relations import review
 
 
 def update_tracks(data, focus, original):
@@ -55,7 +56,7 @@ def extend(project, batch, *, preview=False):
     if not batch.get('search') or not batch.get('inputs') or not batch.get('review'):
         raise ValueError('请记录本轮输入、实际检索范围和分支判断')
     if set(batch) - {'id', 'date', 'search', 'inputs', 'review', 'groups', 'methods', 'papers',
-                     'edges', 'focus', 'edits', 'unresolved', 'domain', 'description',
+                     'edges', 'supporting_relations', 'focus', 'edits', 'unresolved', 'domain', 'description',
                      'coverage_limitations', 'version', 'audit'}:
         raise ValueError('无法识别的批次字段，请核对格式')
     meta = data['metadata']
@@ -76,12 +77,16 @@ def extend(project, batch, *, preview=False):
         rows = batch.get(table, [])
         additions[table] = [row['id'] for row in rows]
         data[table].extend(rows)
+    if batch.get('supporting_relations') or 'supporting_relations' in data:
+        support = batch.get('supporting_relations', [])
+        additions['supporting_relations'] = [row['id'] for row in support]
+        data.setdefault('supporting_relations', []).extend(support)
     new_papers = set(additions['papers'])
     for change in batch.get('edits', []):
         table = change['table']
         before, after = change['before'], change['after']
         if (table not in additions or 'id' in after or not after or set(before) != set(after)
-                or (table == 'edges' and {'source', 'target'} & after.keys())
+                or (table in ('edges', 'supporting_relations') and {'source', 'target'} & after.keys())
                 or change['id'] in additions[table]):
             raise ValueError('修改须逐字段列明旧值与新值，保留原 ID')
         row = next((x for x in data[table] if x['id'] == change['id']), None)
@@ -97,6 +102,10 @@ def extend(project, batch, *, preview=False):
         if table == 'edges' and {'type', 'basis'} & after.keys() and not any(
                 primary_text(e) and e not in row.get('evidence', []) for e in after.get('evidence', [])):
             raise ValueError('修改技术关系时请同时更新依据')
+        if table == 'supporting_relations' and not any(
+                support_evidence(after.get('type', row['type']), e) and e not in row.get('evidence', [])
+                for e in after.get('evidence', [])):
+            raise ValueError('修订实现或评测关系时请补充新依据')
         row.update(after)
     if batch.get('edits'):
         meta.setdefault('change_log', []).append(dict(action='review', batch=batch['id'], edits=batch['edits']))
@@ -171,6 +180,7 @@ def main():
     p.add_argument('project', type=Path)
     p.add_argument('batch', type=Path, help='Reviewed changes and branch findings in JSON')
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--texts', type=Path, help='可选的本地正文，按论文 ID 提供逐页文本')
     p.add_argument('--replay-legacy', action='store_true', help='Replay a pre-1.5 batch without an audit')
     args = p.parse_args()
     try:
@@ -179,8 +189,15 @@ def main():
         batch = read_json(args.batch)
         if 'audit' not in batch and not args.replay_legacy:
             raise ValueError('缺少全库分类复审和检索覆盖记录。重放旧版批次可使用 --replay-legacy')
-        result = extend(read_json(args.project), batch)
+        project = read_json(args.project)
+        result = extend(project, batch)
+        checks = review(result, read_json(args.texts) if args.texts else {}, previous=project)
+        pending = args.output.with_suffix('.relations.json')
+        if pending.exists():
+            raise ValueError('请保留已有关系复核文件，选择新输出路径')
+        write_json(pending, checks)
         write_json(args.output, result)
+        print(f"全库复核候选 {len(checks['candidates'])} 对，待回读原文。见 {pending}")
         print(f"已更新 {len(result['papers'])} 篇论文，{len(result['groups'])} 个分类。请构建新目录。")
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
         p.exit(1, f'未能更新项目 {exc}\n')

@@ -39,6 +39,15 @@ id、name、parent_id（一级 null，二级指一级）、definition、problem�
 
 id、source、target 指方法 ID，起点是前驱，终点是使用者；论文经 paper_ids 追溯。type 仅 direct/extension/borrow/theme。description、basis、claim_basis（fact/inference）、confidence（0–1，未校准时用 null，已核原文事实无需估计概率）、verification、evidence[]。theme 存储顺序无继承语义。已核非 theme 边必须为 fact，有原始全文证据、位置和核验日期；仅凭题名/元数据记录不得标为 fact；推断继承候选只能待核并明确显示。同一对方法已有技术边时不重复添加 theme 边。
 
+## supporting_relations
+
+可选顶层数组。每条填写全局唯一的 `id`、已有方法的 `source` 和 `target`、`type`、简短的 `description`、说明实际用途的 `basis` 和 `evidence`。只收录 `claim_basis=fact` 且 `verification=verified` 的记录。来源指向采用者，同向同用途的多个依据合并在一条内。
+
+- `implementation` 记录官方实现的具体调用。证据使用 `source_type=repository`，给出固定版本文件链接、配置或行号。
+- `evaluation` 记录评测借鉴。证据使用 `source_type=primary_paper`，注明终点论文实际使用指标或协议的位置。
+
+两类都须提供 `access_level=full_text`、来源、定位、核验日及概述或短摘录。新增批次可提供同名数组，用 `edits` 修订时补充对应类型的新证据。补充关系不写入专题的 `global_edge_ids`。待核线索留在复核清单。
+
 ## 来源和证据
 
 provenance[]：survey_id（来自综述时）、reference_label（如 [42]）、locator（节/页/表）、url 或 source_id（本地材料键）、access_level（full_text/abstract/survey_paraphrase/metadata/legacy_import）。

@@ -109,6 +109,8 @@ Revisit the branches and check how the new work relates to earlier methods.
 
 For example, adding HAC and Octree-GS to a study of Scaffold-GS shows how anchors support both compression and distance-dependent detail. Switch between the full atlas and each paper’s trace. The [review report and complete project](references/research-workflow.md#持续调研) retain the reasoning behind each revision.
 
+**Review missing links.** Each batch checks for overlooked connections across the whole collection, including pairs of older papers. The 关系 menu shows code dependencies and evaluation protocols in separate views. Neither affects technical ancestry. Click a line or expand 查看依据 on a paper card to inspect the evidence. [Review workflow](references/continuous-review.md#检查遗漏的关系)
+
 **Check publication and award details.** Paper cards show the venue, year and presentation format. [Awards and nominations](references/paper-extraction-schema.md#发表与奖项) link to official records. Oral, Spotlight and Highlight appear under presentation format. Toggle the two fields independently or search by venue or award name.
 
 **Every batch gets a fresh review.** A model swap can leave the original categories intact. When a branch mixes distinct tasks, classify the collection with old labels hidden, change the reading order and check the boundary against held-out papers. You can [restore the previous taxonomy](references/continuous-review.md) while keeping new papers and evidence.
@@ -184,7 +186,7 @@ Using **3D Gaussian Splatting** as a real-world showcase, a single structured da
 | View | Key Features |
 |---|---|
 | Method Catalog | Taxonomy sidebar, search by method/author/mechanism, year filter, sorting & pagination, paper/method detail drawer, and JSON/CSV/BibTeX export |
-| Technical Evolution Graph | Displays all methods by default, timeline axis, start/end year range, four relation-type filters, predecessor/successor pathway tracing, node & edge evidence panels, focus highlighting, zoom/pan, fullscreen, and SVG export |
+| Technical Evolution Graph | Displays all methods by default, timeline axis, start/end year range, relation filters, predecessor/successor pathway tracing, node & edge evidence panels, focus highlighting, zoom/pan, fullscreen, and SVG export |
 
 Both on initial load and after reset, the graph displays all included methods. Search and filters reveal local neighborhoods on demand; pathway tracing traverses technical edges (`direct`, `extension`, `borrow`) and excludes thematic (`theme`) links from inheritance paths.
 

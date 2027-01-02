@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
 from data_model import trace_sources, track_sources
 from extend_atlas import extend
+from review_relations import review
 from investigate import run, schedule
 from review_atlas import assess, blind, key, restore
 from trace_paper import trace
@@ -656,6 +657,103 @@ class ContinuedStudyTests(unittest.TestCase):
         self.batch = dict(id='r1', date='2026-12-30', domain='test atlas', inputs=['hac-paper'],
                           search={'scope': 'test'}, focus=[{'method_id': 'hac'}],
                           review=[dict(group_id=self.group, methods=['hac'], finding='test finding')])
+
+    def support(self, kind='evaluation'):
+        e = copy.deepcopy(self.data['edges'][0])
+        e.update(type=kind, source='sogs', target='hac', id='supp')
+        if kind == 'implementation':
+            e['evidence'][0].update(source_type='repository', url='https://example.org/repo/source',
+                                    locator='renderer.py L10')
+        return e
+
+    def test_support_is_outside_technical_traversal(self):
+        original = trace(self.data, 'hac')
+        self.data['supporting_relations'] = [self.support(), dict(self.support('implementation'), id='code')]
+        self.assertFalse(validate(self.data)['errors'])
+        self.assertEqual(trace(self.data, 'hac'), original)
+        self.assertNotIn('sogs', original['method_ids'])
+
+    def test_support_requires_matching_primary_evidence(self):
+        for kind in ('implementation', 'evaluation'):
+            for fields in (dict(verification='pending'), dict(claim_basis='inference'), dict(basis=''),
+                           dict(evidence=[]), dict(type='evaluation' if kind == 'implementation' else 'implementation')):
+                self.data['supporting_relations'] = [dict(self.support(kind), **fields)]
+                self.assertIn('support_evidence', {e['code'] for e in validate(self.data)['errors']})
+            e = self.support(kind)
+            e['evidence'][0]['locator'] = ''
+            self.data['supporting_relations'] = [e]
+            self.assertTrue(validate(self.data)['errors'])
+
+    def test_support_integrity(self):
+        e = self.support()
+        for bad in ({}, [None], [dict(e, type='borrow')], [dict(e, source='missing')],
+                    [dict(e, id='3dgs-seed')], [dict(e, source='hac')], [e, dict(e, id='dup')]):
+            self.data['supporting_relations'] = bad
+            self.assertTrue(validate(self.data)['errors'])
+
+    def test_support_batch_and_revision(self):
+        e = self.support()
+        d = extend(self.data, dict(self.batch, supporting_relations=[e]))
+        self.assertEqual(d['supporting_relations'], [e])
+        self.assertTrue(all('supp' not in t['global_edge_ids'] for t in d['research_tracks']))
+        edit = dict(table='supporting_relations', id='supp', before={'basis':e['basis'], 'evidence':e['evidence']},
+                    after={'basis':'corrected', 'evidence':e['evidence'] + [{'locator':'no source'}]})
+        batch = dict(self.batch, id='r2', edits=[edit])
+        with self.assertRaisesRegex(ValueError, '新依据'):
+            extend(d, batch)
+        edit['after']['evidence'] = [dict(e['evidence'][0], locator='§4.1')]
+        self.assertEqual(extend(d, batch)['supporting_relations'][0]['basis'], 'corrected')
+
+    def test_relation_review_scans_both_directions_and_prior_pairs(self):
+        d = self.data
+        d['methods'][2]['aliases'] = ['MATch']
+        d['methods'][4]['limitations'] = 'SOGS'
+        d['supporting_relations'] = [self.support()]
+        before = copy.deepcopy(d)
+        texts = {'hac-paper':['We match features. SOGSplus', 'We compare MATch. Private phrase.'],
+                 'octree-paper':['See HAC'], 'sogs-paper':['Octree-GS and HAC']}
+        report = review(d, texts, previous={'methods':d['methods'][:4]})
+        hits = {(r['source'],r['target']): r for r in report['candidates']}
+        self.assertEqual(hits['sogs','hac']['batch'], 'old-old')
+        self.assertIn('hac-paper p.2', hits['sogs','hac']['locations'])
+        self.assertNotIn('hac-paper p.1', hits['sogs','hac']['locations'])
+        self.assertEqual(hits['sogs','hac']['recorded_uses'], ['evaluation'])
+        self.assertEqual(hits['octree','sogs']['batch'], 'new-old')
+        self.assertEqual(hits['hac','octree']['batch'], 'old-new')
+        self.assertTrue(hits['hac','octree']['cross_branch'])
+        self.assertIn('limitations', hits['sogs','octree']['locations'])
+        self.assertNotIn(('seed','hac'), hits)
+        self.assertEqual(report['supplied_pages'], 4)
+        self.assertNotIn('Private phrase', json.dumps(report))
+        self.assertEqual(before, d)
+
+    def test_relation_review_respects_scope(self):
+        d = self.data
+        d['research_tracks'] = [dict(id='narrow', method_ids=['hac'])]
+        d['edges'] = [e for e in d['edges'] if e['target'] != 'sogs']
+        report = review(d)
+        self.assertEqual(report['isolated'], ['sogs'])
+        self.assertEqual(report['tracks'][0]['incoming_outside_scope'], ['seed-hac'])
+        self.assertEqual(report['supplied_papers'], [])
+        self.assertEqual(len(report['missing_text']), len(d['papers']))
+        for bad in ([], {'hac':['page']}, {'hac-paper':'text'}, {'hac-paper':[' ']}, {'hac-paper':[None]}):
+            with self.assertRaises(ValueError):
+                review(d, bad)
+
+    def test_relation_build_files(self):
+        d = self.data
+        d['supporting_relations'] = [self.support()]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build(d, out/'index.html', strict=True)
+            self.assertEqual(read_json(out/'edges.json')['supporting_relations'], d['supporting_relations'])
+            self.assertEqual(read_json(out/'relation-review.json'), review(d))
+            self.assertEqual(read_json(out/'project-data.json'), d)
+            self.assertIn('评测借鉴 1 条', (out/'verification-report.md').read_text(encoding='utf8'))
+            build(d, out/'index.html', texts={'hac-paper':['SOGS private page']})
+            self.assertEqual(read_json(out/'relation-review.json')['supplied_pages'], 1)
+            self.assertFalse(any('private page' in f.read_text(encoding='utf8') for f in out.iterdir()))
+
 
     def record(self, data, revise=False):
         assignments = {key(m['id']): m['primary_group'] for m in data['methods']}

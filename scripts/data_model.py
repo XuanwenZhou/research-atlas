@@ -98,6 +98,13 @@ def primary_text(e):
             and e.get('access_level') == 'full_text')
 
 
+def support_evidence(kind, e):
+    if kind == 'implementation':
+        return (located(e) and e.get('source_type') == 'repository'
+                and e.get('access_level') == 'full_text' and valid_url(e.get('url') or ''))
+    return kind == 'evaluation' and primary_text(e)
+
+
 def has_paper_evidence(method):
     entries = method.get('evidence')
     return isinstance(entries, list) and any(
@@ -523,6 +530,35 @@ def validate(data):
             if etype != 'theme' and e.get('claim_basis') == 'fact' and ev and all(x.get('access_level') in {'metadata', 'metadata_only'} for x in ev):
                 issue('warning', 'title_only_fact_edge', el, '仅凭题名/元数据记录不得标为 fact，请核对摘要或全文后确认')
     edge_check(list(tables['edges'].values()), 'edges')
+    # Keep reproducibility and evaluation references out of lineage traversal.
+    extra = data.get('supporting_relations', [])
+    if not isinstance(extra, list) or not all(isinstance(e, dict) for e in extra):
+        issue('error', 'supporting_relations', 'supporting_relations', '补充关系须为对象数组')
+        extra = []
+    support_pairs = set()
+    for i, row in enumerate(extra):
+        loc = f'supporting_relations[{i}]'
+        ident, kind = row.get('id'), row.get('type')
+        if not isinstance(ident, str) or not ID.fullmatch(ident) or ident in seen_edges:
+            issue('error', 'edge_id', loc, '补充关系需要全局唯一的 ID')
+        else:
+            seen_edges.add(ident)
+        src, dst = row.get('source'), row.get('target')
+        ref([src, dst], tables['methods'], loc)
+        if src == dst:
+            issue('error', 'self_edge', loc, '补充关系不能指向自身')
+        if kind not in ('implementation', 'evaluation'):
+            issue('error', 'support_type', loc, '仅支持实现依赖和评测借鉴')
+        elif isinstance(src, str) and isinstance(dst, str):
+            key = (src, dst, kind)
+            if key in support_pairs:
+                issue('error', 'duplicate_support', loc, '请合并同一用途的依据')
+            support_pairs.add(key)
+        ev = sources(row, loc)
+        if (row.get('verification') != 'verified' or row.get('claim_basis') != 'fact'
+                or not all(isinstance(row.get(k), str) and row[k].strip() for k in ('basis', 'description'))
+                or not any(support_evidence(kind, x) for x in ev)):
+            issue('error', 'support_evidence', loc, '实现依赖须定位官方代码，评测借鉴须定位论文正文')
     if 'target_method_id' in meta:
         target = meta['target_method_id']
         loc = 'metadata.target_method_id'

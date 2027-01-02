@@ -532,6 +532,7 @@ a,button,input,select{-webkit-tap-highlight-color:transparent}
   padding:10px 13px;background:var(--panel-alt);border:1px solid var(--line);
   border-radius:var(--radius-md);font-size:11.5px;line-height:1.65;
 }
+.relation-item summary{cursor:pointer;color:var(--accent);font-size:12px;margin-top:5px}
 .relation-item:hover{border-color:var(--accent)}
 .relation-item button{
   background:transparent;padding:0;border:0;font-family:var(--font-display);
@@ -601,6 +602,10 @@ a,button,input,select{-webkit-tap-highlight-color:transparent}
 .graph-node.dim{opacity:.22}
 
 .edge{fill:none;stroke-width:1.75;cursor:pointer;opacity:.68;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s ease,stroke-width .15s ease}
+.line.implementation{border-color:var(--accent)}
+.line.evaluation{border-color:var(--borrow);border-top-style:dashed}
+.edge.implementation{stroke:var(--accent)}
+.edge.evaluation{stroke:var(--borrow);stroke-dasharray:5 4}
 .edge.direct{stroke:var(--direct)}
 .edge.extension{stroke:var(--extension);stroke-dasharray:7 4.5}
 .edge.borrow{stroke:var(--borrow);stroke-dasharray:10 3.5 2 3.5}
@@ -950,7 +955,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       edges: (t.edges || []).map(normEdge)
     }));
     return {
-      methods, groups, edges: (c.edges || []).map(normEdge),
+      methods, groups, edges: (c.edges || []).map(normEdge), support: (c.supporting_relations || []).map(normEdge),
       surveys: c.surveys || [], tracks, metadata: c.metadata || {}, canonical: c
     };
   }
@@ -1098,7 +1103,16 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   const currentEdges = () => state.scope === 'research' ? researchEdges : D.edges;
   const researchLane = m => {const p = researchPlacements.get(m.id), f = $('#graph-direction').value; return f && p.memberships.includes(f) ? f : p.primary;};
   const surveys = new Map(D.surveys.map(s => [s.id, s]));
-  const types = {direct:'明确依赖', extension:'框架扩展', borrow:'技术借鉴', theme:'同方向研究'};
+  const types = {direct:'明确依赖', extension:'框架扩展', borrow:'技术借鉴', theme:'同方向研究', implementation:'实现依赖', evaluation:'评测借鉴'};
+  const supportTypes = ['implementation','evaluation'];
+  const supportMode = () => supportTypes.includes($('#graph-relations').value);
+  const scopedSupport = () => state.scope !== 'research' ? D.support :
+    D.support.filter(e => researchPlacements.has(e.source) && researchPlacements.has(e.target));
+  const visibleRelations = () => supportMode() ? scopedSupport() : currentEdges();
+  for(const type of supportTypes){
+    if(D.support.some(e => e.type === type)) $('#graph-relations').add(new Option(types[type], type));
+  }
+  if(D.support.length) $('#graph-relations option[value="all"]').textContent = '演进关系';
   const verifyLabels = {verified:['已核实','ok'], partial:['部分核验','muted'], pending:['待核','warn'], disputed:['存在争议','warn']};
   const state = {view:'overview', direction:'', page:1, pageSize:24, scope:'all', period:'all', selected:null, selectedEdge:null, zoom:1, theme:'auto'};
   let collection = [], graphMethods = [], graphEdges = [], positions = new Map(), graphWidth = 1660, graphHeight = 800;
@@ -1271,20 +1285,28 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   function relationItem(e, id){
     const incoming = e.target === id, other = methods.get(incoming ? e.source : e.target);
-    return `<div class="relation-item"><div class="relation-heading"><i class="line ${e.type}"></i><span>${types[e.type]} · ${e.type === 'theme' ? '同向关联' : incoming ? '来自' : '关联到'}</span></div><button type="button" data-focus="${E(other.id)}">${E(displayText(other.name))}</button>${(e.label && e.label !== types[e.type]) ? `<p>${E(displayText(e.label))}</p>` : ''}</div>`;
+    const links = evidenceLinks(e.evidence, methods.get(e.target));
+    const detail = e.basis || links ? `<details><summary>查看依据</summary>${e.basis ? `<p>${E(displayText(e.basis))}</p>` : ''}${links ? `<ul class="source-list">${links}</ul>` : ''}</details>` : '';
+    return `<div class="relation-item"><div class="relation-heading"><i class="line ${e.type}"></i><span>${types[e.type]} · ${e.type === 'theme' ? '同向关联' : incoming ? '来自' : '关联到'}</span></div><button type="button" data-focus="${E(other.id)}">${E(displayText(other.name))}</button>${(e.label && e.label !== types[e.type]) ? `<p>${E(displayText(e.label))}</p>` : ''}${detail}</div>`;
   }
 
 
+  function supportingSection(edges, type, id){
+    const items = edges.filter(e => e.type === type && (e.source === id || e.target === id));
+    return items.length ? `<section class="detail-field"><h4>${types[type]} · ${items.length}</h4><div class="relation-list">${items.map(e => relationItem(e,id)).join('')}</div></section>` : '';
+  }
   const columnsForCard = {
     publication:'发表与展示', awards:'论文奖项',
     problem:'研究问题', mechanism:'核心机制', contributions:'创新贡献', limitations:'方法局限',
     code:'代码与权重', summary:'复现概览', training:'训练成本', inference:'推理成本',
+    ...(D.support.some(e => e.type === 'implementation') ? {implementation:'实现依赖'} : {}),
+    ...(D.support.some(e => e.type === 'evaluation') ? {evaluation:'评测借鉴'} : {}),
     datasets:'数据规模', calls:'调用费用', value:'方法价值', scenarios:'适用场景',
     modules:'涉及模块', info:'论文信息', taxonomy:'分类依据', relations:'演进关系', sources:'参考来源'
   };
   const presets = {
     read:['publication','awards',...(ongoing ? ['problem','mechanism','contributions','limitations'] : ['problem','mechanism','code','summary'])],
-    run:['code','summary','training','inference','datasets','calls'],
+    run:['code','summary','training','inference','datasets','calls',...('implementation' in columnsForCard ? ['implementation'] : [])],
     all:Object.keys(columnsForCard)
   };
   const cardKey = 'research-atlas-card-fields';
@@ -1295,7 +1317,13 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       chosen = new Set(saved.filter(k => presets.all.includes(k)));
       if(!localStorage.getItem(cardKey+'-v16')){
         for(const mode of [presets.read,presets.all]){
-          const old = mode.slice(2);
+          const old = mode.slice(2).filter(k => !supportTypes.includes(k));
+          if(old.length === chosen.size && old.every(k => chosen.has(k))) chosen = new Set(mode);
+        }
+      }
+      if(!localStorage.getItem(cardKey+'-v17')){
+        for(const mode of [presets.run,presets.all]){
+          const old = mode.filter(k => !supportTypes.includes(k));
           if(old.length === chosen.size && old.every(k => chosen.has(k))) chosen = new Set(mode);
         }
       }
@@ -1331,7 +1359,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }
   function chooseFields(fields){
     chosen = new Set(fields);
-    try{localStorage.setItem(cardKey, JSON.stringify([...chosen]));localStorage.setItem(cardKey+'-v16','1');}catch{}
+    try{localStorage.setItem(cardKey, JSON.stringify([...chosen]));localStorage.setItem(cardKey+'-v16','1');localStorage.setItem(cardKey+'-v17','1');}catch{}
     syncCards();
   }
   function togglePicker(card, show, focus=false){
@@ -1545,6 +1573,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const parentName = g?.parent_id ? groups.get(g.parent_id)?.name : '';
     const edges = (dialog ? D.edges : currentEdges()).filter(e => e.source === id || e.target === id);
     const p = researchPlacements.get(id);
+    const support = dialog ? D.support : scopedSupport();
     const relations = [
       ['前驱方法', edges.filter(e => e.type !== 'theme' && e.target === id)],
       ['后续方法', edges.filter(e => e.type !== 'theme' && e.source === id)],
@@ -1579,6 +1608,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         taxonomy:field('分类依据',clsBasis) + field('代表性依据',m.featured_reason) +
           (!dialog && state.scope === 'research' && p ? field('专题归属',p.memberships.map(x => researchLanes.get(x)?.name).filter(Boolean).join(' / ')) : ''),
         sources:surveySources(m) + (sources ? `<section class="detail-field"><h4>原文与实现</h4><ul class="source-list">${sources}</ul></section>` : ''),
+        implementation:supportingSection(support,'implementation',id),
+        evaluation:supportingSection(support,'evaluation',id),
         relations:relations.filter(x => x[1].length).map(([name, es]) => `<section class="detail-field"><h4>${name} · ${es.length}</h4><div class="relation-list">${es.map(e => relationItem(e,id)).join('')}</div></section>`).join('')
       })}
     </div>`;
@@ -1604,7 +1635,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   /* Graph Layout & Rendering */
   const compact = ongoing && D.methods.length <= 60;
-  const nodeW = 176, nodeH = 72, stepY = compact ? 96 : 88, left = compact ? 202 : 236;
+  const nodeW = 176, nodeH = 72, pitch = 224, stepY = 106, left = compact ? 202 : 236;
   function timeColumns(list){
     const labels = [...new Set(list.map(year))].filter(y => y !== 'pending').sort();
     const bands = labels.map(y => [y]);
@@ -1615,8 +1646,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       bands.unshift(...[0,1,2].map(i => early.slice(split(i), split(i+1))));
     }
     const cols = bands.map(b => ({name:b.length > 1 ? b[0]+'–'+b.at(-1) : b[0],
-      sub:compact ? '首次公开' : '首次公开 · 年内排序', years:b, width:compact ? 208 : 392, cols:compact ? 1 : 2}));
-    if(list.some(m => year(m) === 'pending')) cols.push({name:'日期未录入', sub:'不推定先后', years:['pending'], width:206, cols:1});
+      sub:compact ? '首次公开' : '首次公开 · 年内排序', years:b, width:compact ? pitch : 2*pitch, cols:compact ? 1 : 2}));
+    if(list.some(m => year(m) === 'pending')) cols.push({name:'日期未录入', sub:'不推定先后', years:['pending'], width:pitch, cols:1});
     return cols;
   }
   function periodMatches(m){
@@ -1640,12 +1671,12 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   }
   function relatedIds(id, eligible){
     const ids = new Set(eligible.has(id) ? [id] : []), mode = $('#graph-context').value;
-    const edges = currentEdges().filter(e => eligible.has(e.source) && eligible.has(e.target) && edgeTypeMatches(e));
+    const edges = visibleRelations().filter(e => eligible.has(e.source) && eligible.has(e.target) && edgeTypeMatches(e));
     if(mode === 'direct'){
       edges.filter(e => e.source === id || e.target === id).forEach(e => {ids.add(e.source); ids.add(e.target);});
       return ids;
     }
-    const technical = edges.filter(e => e.type !== 'theme');
+    const technical = edges.filter(e => !supportTypes.includes(e.type) && e.type !== 'theme');
     function walk(reverse){
       const adjacency = new Map();
       technical.forEach(e => {
@@ -1673,6 +1704,13 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       && directionMatches(m, group)
       && (state.scope !== 'research' || (researchPlacements.has(m.id) && periodMatches(m)))
     );
+    if(supportMode()){
+      const allowed = new Set(eligible.map(m => m.id));
+      const pairs = scopedSupport().filter(e => edgeTypeMatches(e) && allowed.has(e.source) && allowed.has(e.target));
+      const ids = new Set(pairs.filter(e => matches(methods.get(e.source),q) || matches(methods.get(e.target),q))
+        .flatMap(e => [e.source,e.target]));
+      return eligible.filter(m => ids.has(m.id));
+    }
     let list = eligible.filter(m => matches(m, q));
     if($('#neighbor-only').checked && state.selected){
       const ids = relatedIds(state.selected, new Set(eligible.map(m => m.id)));
@@ -1700,54 +1738,151 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     return `<text class="${cls}" x="${x}" y="${y}">${wrap(displayText(text), max).map((s, i) => `<tspan x="${x}" dy="${i ? dy : 0}">${E(s)}</tspan>`).join('')}</text>`;
   }
 
-  function edgePath(a, b, railIdx=0){
-    const ay = a.y + nodeH / 2, by = b.y + nodeH / 2;
-    if(compact){
-      // Use the gaps between year columns and rows. Keep long edges out of intervening cards.
-      const side = b.x < a.x ? -1 : 1;
-      const sx = a.x + (side > 0 ? nodeW : 0), tx = b.x + (side > 0 ? 0 : nodeW);
-      const offset = 9 + (railIdx % 4) * 3;
+  // Place ports on card sides before allocating tracks in the gaps between rows and columns.
+  let routes = new Map();
+  function routeEdges(){
+    const ports = new Map(), vertical = new Map(), horizontal = new Map();
+    const gap = pitch - nodeW;
+    function port(id, side, order){
+      const key = id + ':' + side, p = {box:positions.get(id), side, order};
+      if(!ports.has(key)) ports.set(key, []);
+      ports.get(key).push(p);
+      return p;
+    }
+    const loads = new Map();
+    function load(x,y1,y2,add=false){
+      if(!loads.has(x)) loads.set(x,[]);
+      const spans = loads.get(x), lo = Math.min(y1,y2), hi = Math.max(y1,y2);
+      if(add) spans.push([lo,hi]);
+      return spans.filter(([a,b]) => a <= hi && b >= lo).length;
+    }
+    const plans = graphEdges.map(e => {
+      const a = positions.get(e.source), b = positions.get(e.target);
+      const forward = b.x > a.x, down = b.y >= a.y;
+      const adjacent = Math.abs(b.x - a.x) === pitch;
+      let start = forward ? 'right' : 'left', end = forward ? 'left' : 'right';
       if(a.x === b.x){
-        if(Math.abs(ay-by) === stepY && a.group === b.group) return 'M '+(a.x+nodeW/2)+' '+(ay<by ? a.y+nodeH : a.y)+' V '+(ay<by ? b.y : b.y+nodeH);
-        return 'M '+sx+' '+ay+' h '+offset+' V '+by+' H '+sx;
-      }
-      if(Math.abs(tx - sx) < 40) return 'M '+sx+' '+ay+' H '+(sx+side*offset)+' V '+by+' H '+tx;
-      const down = by >= ay, sy = a.y + (down ? nodeH : 0);
-      const y = sy + (down ? 1 : -1) * (5 + railIdx % 3 * 3);
-      return 'M '+(a.x + 40 + railIdx % 5 * 22)+' '+sy+' V '+y+' H '+(tx-side*offset)+' V '+by+' H '+tx;
-    }
-    if(a.group !== b.group && (state.scope === 'research' ? D.research.target_method_id : seedId)){
-      if(seedId && b.x > a.x + nodeW && b.x - a.x - nodeW <= 36){
-        const ax = a.x + nodeW, turnX = (ax + b.x) / 2;
-        if(Math.abs(by - ay) > 170){
-          const down = by > ay, startY = down ? a.y + nodeH : a.y;
-          const startX = a.x + nodeW * .7;
-          return `M ${startX} ${startY} V ${startY + (down ? 12 : -12)} H ${turnX - 7} V ${by} H ${b.x}`;
+        start = end = down ? 'right' : 'left';
+        if(a.group === b.group && Math.abs(a.y - b.y) === stepY){
+          start = down ? 'bottom' : 'top';
+          end = down ? 'top' : 'bottom';
         }
-        return `M ${ax} ${ay} H ${turnX + 3} V ${by} H ${b.x}`;
+      }else if(!adjacent){
+        start = down ? 'bottom' : 'top';
       }
-      // Approach through the gap beside the target so parallel methods stay clear.
-      const down = b.y > a.y, sx = a.x + nodeW / 2, tx = b.x + nodeW / 2;
-      const sy = down ? a.y + nodeH : a.y, ty = down ? b.y : b.y + nodeH;
-      const gap = sy + (down ? 8 : -8);
-      if(Math.abs(ty - sy) <= 100) return `M ${sx} ${sy} V ${gap} H ${tx} V ${ty}`;
-      const approach = b.firstInColumn ? 20 : 6;
-      return `M ${sx} ${sy} V ${gap} H ${b.x - approach} V ${by} H ${b.x}`;
+      if(end === 'left' || end === 'right'){
+        const near = b.x - gap/2, far = near + pitch;
+        const congestion = load(near,a.y,b.y) - load(far,a.y,b.y);
+        if(a.x === b.x && Math.abs(congestion)>1){
+          start = end = congestion > 0 ? 'right' : 'left';
+        }else if(forward && b.x !== a.x && Math.abs(a.y-b.y) > stepY && congestion > 3){
+          end = 'right';
+          start = down ? 'bottom' : 'top';
+        }
+        load(end === 'left' ? near : far,a.y,b.y,true);
+      }
+      return {id:e.id, from:port(e.source,start,start === 'top' || start === 'bottom' ? b.x : b.y), to:port(e.target,end,a.y)};
+    });
+    for(const list of ports.values()){
+      list.sort((a,b) => a.order - b.order);
+      list.forEach((p,i) => {
+        const side = p.side === 'left' || p.side === 'right';
+        const span = side ? nodeH : nodeW;
+        const delta = (i - (list.length - 1)/2) * Math.min(side ? 12 : 22, (span-18)/Math.max(1,list.length-1));
+        p.x = p.box.x + (side ? (p.side === 'left' ? 0 : nodeW) : nodeW/2 + delta);
+        p.y = p.box.y + (side ? nodeH/2 + delta : (p.side === 'top' ? 0 : nodeH));
+        p.sidePort = side;
+      });
     }
-    if(a.group !== b.group){
-      const rail = left - 12 - (railIdx % 7) * 5;
-      const sx = a.x + nodeW / 2, sy = a.y + nodeH + 8;
-      const dir = by >= sy ? 1 : -1;
-      const r = Math.min(5, Math.abs(by - sy) / 2);
-      return `M ${sx} ${a.y + nodeH} L ${sx} ${sy - 2} Q ${sx} ${sy} ${sx - 3} ${sy} L ${rail + r} ${sy} Q ${rail} ${sy} ${rail} ${sy + dir * r} L ${rail} ${by - dir * r} Q ${rail} ${by} ${rail + r} ${by} L ${b.x} ${by}`;
+    // Keep short vertical links straight where the ports already line up.
+    for(const {from,to} of plans){
+      if(!to.sidePort && from.x === to.x) to.aligned = from;
     }
-    if(b.x >= a.x + nodeW + 8){
-      const sx = a.x + nodeW, tx = b.x, mid = (sx + tx) / 2;
-      return `M ${sx} ${ay} C ${mid} ${ay}, ${mid} ${by}, ${tx} ${by}`;
+    // Stagger opposing ports so they do not share the same final segment.
+    const levels = new Map();
+    for(const list of ports.values()){
+      for(const p of list){
+        if(p.aligned) continue;
+        const axis = p.sidePort ? 'y' : 'x', start = p.box[axis], span = p.sidePort ? nodeH : nodeW;
+        const track = p.sidePort ? 'v'+(p.x + (p.side === 'left' ? -1 : 1)*gap/2) :
+          'h'+(p.y + (p.side === 'top' ? -1 : 1)*(stepY-nodeH)/2);
+        if(!levels.has(track)) levels.set(track,[]);
+        const used = levels.get(track);
+        for(let j=0;j<=36;j++){
+          const y = p[axis] + Math.ceil(j/2)*(j%2 ? 3 : -3);
+          if(y > start+5 && y < start+span-5 && used.every(v => Math.abs(v-y) >= 3)){
+            p[axis]=y;
+            break;
+          }
+        }
+        used.push(p[axis]);
+      }
     }
-    const sx = a.x + nodeW, tx = b.x + nodeW, bend = Math.max(sx, tx) + 14;
-    return `M ${sx} ${ay} C ${bend} ${ay}, ${bend} ${by}, ${tx} ${by}`;
+    // Disjoint spans can reuse a track. Place overlapping spans on different tracks.
+    function allocate(table, center, a, b, width){
+      if(!table.has(center)) table.set(center, []);
+      const tracks = table.get(center), lo = Math.min(a,b), hi = Math.max(a,b);
+      let slot = tracks.find(t => t.every(s => hi + 3 < s.lo || lo > s.hi + 3));
+      if(!slot){slot=[]; tracks.push(slot);}
+      slot.push({lo,hi});
+      return () => center + (tracks.indexOf(slot)-(tracks.length-1)/2)*Math.min(6,width/Math.max(1,tracks.length-1));
+    }
+    const lines = plans.map(({id,from:a,to:b}) => {
+      if(b.aligned) b.x = a.x;
+      const points = [[a.x,a.y]];
+      if(!b.sidePort){
+        if(a.x !== b.x){
+          const turn = allocate(horizontal,(a.y+b.y)/2,a.x,b.x,stepY-nodeH-10);
+          points.push([a.x,turn],[b.x,turn]);
+        }
+      }else{
+        const center = b.x + (b.side === 'left' ? -1 : 1)*gap/2;
+        const y = a.sidePort ? a.y : allocate(horizontal,
+          a.y+(a.side === 'bottom' ? 1 : -1)*(stepY-nodeH)/2, a.x, center + Math.sign(center-a.x)*gap/2, stepY-nodeH-10);
+        const reach = a.sidePort ? 0 : stepY-nodeH;
+        const x = allocate(vertical, center, Math.min(a.y-reach,b.y), Math.max(a.y+reach,b.y), gap-18);
+        if(!a.sidePort) points.push([a.x,y]);
+        points.push([x,y],[x,b.y]);
+      }
+      points.push([b.x,b.y]);
+      return [id,points];
+    });
+    return new Map(lines.map(([id,points]) => [id,points.map(pair => pair.map(n => typeof n === 'function' ? n() : n))]));
   }
+
+  // Click events round to integer pixels in some browsers. Keep the subpixel pointer position.
+  let lastPointer = null;
+  $('#evolution-svg').addEventListener('pointerup', e => { lastPointer = e; });
+  function pickEdge(event, fallback){
+    if(!event.detail) return fallback;
+    if(lastPointer && Math.abs(lastPointer.clientX-event.clientX)<1 && Math.abs(lastPointer.clientY-event.clientY)<1){
+      event = lastPointer;
+    }
+    lastPointer = null;
+    const p = new DOMPoint(event.clientX,event.clientY).matrixTransform($('#evolution-svg').getScreenCTM().inverse());
+    const hits = [];
+    for(const [id,points] of routes){
+      let distance = Infinity, length = 0, offset = 0;
+      for(let i=1;i<points.length;i++){
+        const [ax,ay] = points[i-1], [bx,by] = points[i];
+        const dx = Math.max(0,Math.min(ax,bx)-p.x,p.x-Math.max(ax,bx));
+        const dy = Math.max(0,Math.min(ay,by)-p.y,p.y-Math.max(ay,by));
+        const d = Math.hypot(dx,dy);
+        if(d < distance){
+          distance = d;
+          offset = length + Math.abs(p.x-ax) + Math.abs(p.y-ay) - dx - dy;
+        }
+        length += Math.abs(ax-bx)+Math.abs(ay-by);
+      }
+      if(distance <= 7) hits.push({id,distance,center:Math.abs(length/2-offset)});
+    }
+    hits.sort((a,b) => a.distance - b.distance);
+    if(!hits.length) return fallback;
+    // At a crossing a second click can select the other line.
+    const ties = hits.filter(h => h.distance <= hits[0].distance + .05).sort((a,b) => a.center-b.center);
+    return ties[(ties.findIndex(h => h.id === state.selectedEdge)+1)%ties.length].id;
+  }
+
 
   function renderResearchPanel(){
     const panel = $('#research-panel'); panel.hidden = state.scope !== 'research';
@@ -1773,6 +1908,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   function renderGraph(resetScroll=true){
     renderResearchPanel();
     graphMethods = graphFilter();
+    $('#neighbor-only').disabled = supportMode() || !state.selected;
     const ids = new Set(graphMethods.map(m => m.id));
     if(state.selected && !ids.has(state.selected)){
       state.selected = null; state.selectedEdge = null;
@@ -1782,7 +1918,13 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       $('#graph-detail-body').innerHTML = '<strong>选择一个方法，展开它的技术脉络</strong><p>点击节点查看核心机制与论文，点击连线查看关系依据与原文定位。</p>';
     }
     const tracing = $('#neighbor-only').checked && $('#graph-context').value !== 'direct';
-    graphEdges = currentEdges().filter(e => ids.has(e.source) && ids.has(e.target) && edgeTypeMatches(e) && (!tracing || e.type !== 'theme'));
+    const mode = $('#graph-relations').value;
+    const legend = $('.legend');
+    legend.querySelectorAll('span').forEach(item => item.hidden = supportMode());
+    legend.querySelector('[data-support]')?.remove();
+    if(supportMode()) legend.insertAdjacentHTML('beforeend',`<span data-support><i class="line ${mode}"></i>${types[mode]} · 不计入技术路径</span>`);
+    graphEdges = visibleRelations().filter(e => ids.has(e.source) && ids.has(e.target) && edgeTypeMatches(e) && (!tracing || e.type !== 'theme'));
+    if(state.selectedEdge && !graphEdges.some(e => e.id === state.selectedEdge)) clearSelection(false);
     const activeColumns = timeColumns(graphMethods);
     graphWidth = left + activeColumns.reduce((sum, c) => sum + c.width, 0) + 28;
     const isResearch = state.scope === 'research', groupOf = m => isResearch ? researchLane(m) : m.group;
@@ -1823,7 +1965,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       let x = left;
       rows.forEach((list, i) => {
         list.forEach((m, j) => positions.set(m.id, {
-          x: x + 14 + (j % activeColumns[i].cols) * 188,
+          x: x + (pitch-nodeW)/2 + (j % activeColumns[i].cols) * pitch,
           y: y + 16 + Math.floor(j / activeColumns[i].cols) * stepY,
           group: g.id, color: laneColor, firstInColumn: j % activeColumns[i].cols === 0
         }));
@@ -1842,13 +1984,12 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     });
 
     const definitions = `<defs>
-      ${['direct','extension','borrow'].map(t => `<marker id="arrow-${t}" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L7.2 4 L0 7 L1.7 4 Z" fill="var(--${t})"/></marker>`).join('')}
+      ${['direct','extension','borrow',...supportTypes].map(t => `<marker id="arrow-${t}" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0 1 L7.2 4 L0 7 L1.7 4 Z" fill="var(--${t === 'implementation' ? 'accent' : t === 'evaluation' ? 'borrow' : t})"/></marker>`).join('')}
     </defs>`;
 
-    let crossIdx = 0;
+    routes = routeEdges();
     const paths = graphEdges.map(e => {
-      const pa = positions.get(e.source), pb = positions.get(e.target);
-      const d = edgePath(pa, pb, compact || pa.group !== pb.group ? crossIdx++ : 0);
+      const d = 'M ' + routes.get(e.id).map(point => point.join(' ')).join(' L ');
       return `<g data-edge="${E(e.id)}"><path class="edge ${e.type}" d="${d}" ${e.type !== 'theme' ? `marker-end="url(#arrow-${e.type})"` : ''}/><path class="edge-hit" d="${d}"><title>${E(displayText(methods.get(e.source).name))} → ${E(displayText(methods.get(e.target).name))} · ${E(displayText(e.label))} · ${types[e.type]}</title></path></g>`;
     }).join('');
 
@@ -1944,7 +2085,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   function selectMethod(id){
     $('.detail-title h3').textContent = '方法与关系';
     state.selected = id; state.selectedEdge = null;
-    $('#neighbor-only').disabled = false; $('#graph-context').disabled = false;
+    $('#neighbor-only').disabled = supportMode(); $('#graph-context').disabled = false;
     $('#graph-detail-body').className = '';
     mountCard($('#graph-detail-body'),id); $('#graph-detail').scrollTop = 0;
     $('#clear-selection').hidden = false;
@@ -1953,6 +2094,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   function locateMethod(id){
     clearTimeout(graphTimer);
+    if(supportMode()) $('#graph-relations').value = 'all';
     $('#graph-search').value = ''; $('#graph-direction').value = '';
     $('#graph-year-from').value = ''; $('#graph-year-to').value = '';
     $('#graph-context').value = 'direct'; state.period = 'all'; $('#neighbor-only').checked = false;
@@ -1980,7 +2122,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   $('#evolution-svg').addEventListener('click', e => {
     const n = e.target.closest('[data-node]'), edge = e.target.closest('[data-edge]');
     if(n){selectMethod(n.dataset.node); if($('#neighbor-only').checked) renderGraph(false);}
-    else if(edge) selectEdge(edge.dataset.edge);
+    else if(edge) selectEdge(pickEdge(e,edge.dataset.edge));
   });
   $('#evolution-svg').addEventListener('keydown', e => {
     if(!['Enter',' '].includes(e.key)) return;
@@ -1990,7 +2132,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
   function selectEdge(id){
     $('.detail-title h3').textContent = '方法与关系';
-    const e = currentEdges().find(x => x.id === id); if(!e) return;
+    const e = graphEdges.find(x => x.id === id); if(!e) return;
     state.selected = null; state.selectedEdge = id;
     $('#graph-context').disabled = true; $('#neighbor-only').checked = false; $('#neighbor-only').disabled = true;
     highlightSelection();
@@ -2049,7 +2191,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     graphTimer = setTimeout(() => {
       $('#neighbor-only').checked = false; $('#graph-context').value = 'direct';
       renderGraph();
-      if(graphMethods.length === 1){
+      if(!supportMode() && graphMethods.length === 1){
         const id = graphMethods[0].id; selectMethod(id);
         if(currentEdges().some(e => e.source === id || e.target === id)){
           $('#neighbor-only').checked = true; renderGraph(true);
@@ -2057,13 +2199,24 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       }
     }, 120);
   });
-  ['graph-direction','graph-relations','neighbor-only'].forEach(id => $('#' + id).addEventListener('change', () => renderGraph()));
+  $('#graph-relations').addEventListener('change', () => {
+    if(supportMode()){
+      $('#graph-context').value = 'direct';
+      $('#neighbor-only').checked = false;
+    }
+    renderGraph();
+  });
+  ['graph-direction','neighbor-only'].forEach(id => $('#' + id).addEventListener('change', () => renderGraph()));
   ['graph-year-from','graph-year-to'].forEach(id => $('#' + id).addEventListener('change', e => {
     const from = $('#graph-year-from'), to = $('#graph-year-to');
     if(from.value && to.value && from.value > to.value) (e.target === from ? to : from).value = e.target.value;
     renderGraph();
   }));
-  $('#graph-context').addEventListener('change', () => {if(state.selected){$('#neighbor-only').checked = true; renderGraph();}});
+  $('#graph-context').addEventListener('change', () => {if(state.selected){
+    if(supportMode()) $('#graph-relations').value = 'all';
+    $('#neighbor-only').checked = true;
+    renderGraph();
+  }});
 
   function resetGraph(keepScope=false){
     clearTimeout(graphTimer);
@@ -2165,7 +2318,10 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     delete metadata.study_rounds;
     delete metadata.original_scope;
     if(!ids.has(seedId)) delete metadata.target_method_id;
-    return {...D.canonical, metadata, papers:D.canonical.papers.filter(p => pids.has(p.id)), methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
+    return {...D.canonical, metadata, papers:D.canonical.papers.filter(p => pids.has(p.id)).map(p => p.related_method_ids ?
+      {...p,related_method_ids:p.related_method_ids.filter(mid => ids.has(mid))} : p),
+      ...(D.canonical.supporting_relations ? {supporting_relations:D.canonical.supporting_relations.filter(e => ids.has(e.source) && ids.has(e.target))} : {}),
+      methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
   }
   function recognitionFields(p){
     const r = p.recognition || {}, awards = r.awards || [];
@@ -2249,7 +2405,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     getGraphState: () => ({
       scope: state.scope, ids: graphMethods.map(m => m.id), edges: graphEdges,
       positions: [...positions], width: graphWidth, height: graphHeight,
-      zoom: state.zoom, selected: state.selected, period: state.period,
+      zoom: state.zoom, selected: state.selected, selectedEdge: state.selectedEdge, period: state.period,
       context: $('#graph-context').value, yearFrom: $('#graph-year-from').value, yearTo: $('#graph-year-to').value
     })
   };
