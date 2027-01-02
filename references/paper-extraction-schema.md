@@ -49,7 +49,7 @@ metadata：schema_version="1.0"、domain、title、description、version、searc
 
 ## 持续调研批次
 
-由 Codex 根据已核材料生成 `batch.json`。下例复用库内方法，演示在重读时修订判断，实际检索范围与日期按本轮填写。
+由 Codex 根据已核材料生成 `batch.json`。下例是供独立分类使用的草稿。合入前须按[补检与分类复审](continuous-review.md)填写 `audit.taxonomy` 和 `audit.branches`。命令行的 `--replay-legacy` 仅供重放旧批次。已开始复审的项目须持续复审。
 
 ~~~json
 {

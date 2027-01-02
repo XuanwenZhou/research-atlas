@@ -21,7 +21,7 @@ def fetch(url):
     for delay in (0.6, 2):
         time.sleep(delay)
         try:
-            with urlopen(Request(url, headers={'User-Agent': 'ResearchAtlas/1.4'}), timeout=18) as response:
+            with urlopen(Request(url, headers={'User-Agent': 'ResearchAtlas/1.5'}), timeout=18) as response:
                 return json.load(response)
         except OSError as exc:
             if delay == 2 or (isinstance(exc, HTTPError) and exc.code < 500):
@@ -168,6 +168,8 @@ class Search:
         self.out['gaps'].append(f'{query} 已到本轮 {page+1} 页上限，仍可能有遗漏。')
 
     def seed(self, ref):
+        if ref.get('openalex_id'):
+            return dict(id=identifier(ref['openalex_id']))
         title = ref.get('title')
         doi = '10.48550/arxiv.' + ref['arxiv_id'] if ref.get('arxiv_id') else ref.get('doi')
         if doi:

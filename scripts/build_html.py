@@ -23,9 +23,21 @@ def study_notes(data):
         if added:
             lines += [f"本轮新增 {added.get('papers', 0)} 篇论文、{added.get('methods', 0)} 项方法、"
                       f"{added.get('groups', 0)} 个分类和 {added.get('edges', 0)} 条关系。", '']
+        summary = r.get('assessment')
+        if summary:
+            tax = r['audit']['taxonomy']
+            state = '已恢复上一版分类' if r.get('restored') else ('保留原分类' if tax['decision'] == 'keep' else '调整分类')
+            reason = '' if r.get('restored') else tax['reason']
+            lines += [f"全库复核 {summary['checked']} 项方法，{state}。{reason}", '',
+                      '本轮检索与阅读范围', '']
+            for b in summary['branches']:
+                note = '连续两轮补查未改变判断。' if b['settled'] else '仍需补查。' + b['next']
+                lines.append(f"- {b['name']} 核对 {b['compared']} 项对照。{note}")
+            lines += ['', '以下为回退前的分支判断。' if r.get('restored') else '本轮分支判断', '']
+        labels = r.get('archived_groups', groups)
         for entry in r['review']:
             names = '、'.join(methods[m] for m in entry['methods'])
-            lines.append(f"- **{groups[entry['group_id']]}**　{entry['finding']}（{names}）")
+            lines.append(f"- **{labels.get(entry['group_id'], entry['group_id'])}**　{entry['finding']}（{names}）")
             for question in entry.get('resolves', []):
                 lines.append('  - 已回答的旧问题　' + question)
             if entry.get('question'):

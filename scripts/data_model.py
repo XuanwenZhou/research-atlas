@@ -522,6 +522,21 @@ def validate(data):
             issue('error', 'study_round', loc, '须记录本轮批次、日期、输入论文和分支判断')
             continue
         seen_rounds.add(r['id'])
+        if 'assessment' in r or 'audit' in r:
+            try:
+                from review_atlas import assess
+                record, summary = r['audit'], r['assessment']
+                tax = record['taxonomy']
+                if (tax['decision'] not in ('keep', 'revise') or not isinstance(tax['reason'], str)
+                        or not isinstance(summary['checked'], int) or not isinstance(summary['moved'], list)
+                        or not record['branches'] or summary['branches'] != [
+                            assess(b, tables['methods']) for b in record['branches']]):
+                    raise ValueError('复审摘要不匹配')
+            except (AttributeError, KeyError, TypeError, ValueError):
+                issue('error', 'assessment', loc, '复审记录不完整或与核验摘要不符')
+        if ('archived_groups' in r and not isinstance(r['archived_groups'], dict)
+                or r.get('restored') and not r.get('archived_groups')):
+            issue('error', 'archive', loc, '旧分类快照无效')
         ref(r['inputs'], tables['papers'], loc)
         covered = set()
         for entry in r['review']:
@@ -532,7 +547,10 @@ def validate(data):
                     or any(not isinstance(q, str) or not q.strip() for q in entry.get('resolves', []))):
                 issue('error', 'branch_review', loc, '分支判断须说明依据哪些工作修订了什么认识')
                 continue
-            ref([entry.get('group_id')], tables['groups'], loc)
+            archived = r.get('archived_groups', {}) if r.get('restored') else {}
+            if not isinstance(archived, dict):
+                archived = {}
+            ref([entry.get('group_id')], {**tables['groups'], **archived}, loc)
             ref(entry['methods'], tables['methods'], loc)
             for mid in entry['methods']:
                 m = tables['methods'].get(mid) if isinstance(mid, str) else None

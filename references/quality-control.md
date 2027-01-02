@@ -24,4 +24,6 @@
 
 虚构示例测试一文多法、跨年、未知日期、四类边、开创与突破、无专题和多模型计费。核对 3DGS 示例的 493 个方法、484 条全域关系。打开 2DGS 专题应有 5 个方法和 3 条有原文依据的连线。待核边不能用于跨步追溯。确认专题重置、栏目跨视图同步、刷新记忆、无存储回退和完整项目导出。核对缺失单价、零费用、重试和单任务与整组的试算结果。
 
-必交：HTML、project-data.json、groups.json、edges.json、bibliography.csv/bib、verification-report.md、validation.json、unresolved.json。保留检索日志/确认记录/版本。分别报告单元测试、浏览器交互和学术核验；未执行项不能写通过。
+持续调研须逐项对照论文中的主要实验表。复核全库归属、留出案例、代表作和各个专题。分类调整后在副本试回退，对比新论文、证据、人工专题、开创与突破标注和连线。核验报告区分尚待补查的方向与已经连续两次补查无变化的方向。
+
+交付 HTML、project-data.json、groups.json、edges.json、bibliography.csv/bib、verification-report.md、validation.json、unresolved.json。保留检索记录和原版本。分别说明单元测试、浏览器交互和学术核验的实际范围。

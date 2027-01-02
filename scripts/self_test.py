@@ -9,6 +9,8 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
 from data_model import trace_sources, track_sources
 from extend_atlas import extend
+from investigate import run, schedule
+from review_atlas import assess, blind, key, restore
 from trace_paper import trace
 from start_trace import identify, discover, start
 from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
@@ -419,6 +421,28 @@ class PipelineTests(unittest.TestCase):
             self.assertIn('抽查相关论文', (Path(folder) / 'verification-report.md').read_text(encoding='utf-8'))
 
 class DiscoveryTests(unittest.TestCase):
+    def test_independent_questions_resume_and_retry(self):
+        plan = dict(intensity='quick', questions=[
+            dict(branch=g, question=name, queries=[name], seed='W1')
+            for g, name in [('a', 'texture'), ('a', 'lighting'), ('b', 'geometry')]])
+        self.assertEqual([r['branch'] for r in schedule(plan)], ['a', 'b', 'a'])
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            first = run(plan, output, self.index, limit=1)
+            self.assertEqual([i['status'] for i in first], ['awaiting_review', 'queued', 'queued'])
+            self.assertEqual(read_json(output / first[0]['file'])['expanded'][0]['id'], 'W1')
+            def failed(url):
+                raise OSError('simulated outage')
+            partial = run(plan, output, failed)
+            self.assertEqual([i['status'] for i in partial], ['awaiting_review', 'incomplete', 'incomplete'])
+            self.assertEqual(run(plan, output, self.index), partial)
+            final = run(plan, output, self.index, retry_incomplete=True)
+            self.assertTrue(all(r['status'] == 'awaiting_review' for r in final))
+            self.assertEqual(len(list((output/'history').glob('*/*.json'))), 2)
+        plan['questions'].append(dict(plan['questions'][0], branch='c', queries=[' TEXTURE ']))
+        with self.assertRaises(ValueError):
+            list(schedule(plan))
+
     @staticmethod
     def index(url):
         args = parse_qs(urlparse(url).query)
@@ -576,6 +600,117 @@ class ContinuedStudyTests(unittest.TestCase):
         self.batch = dict(id='r1', date='2026-12-30', domain='test atlas', inputs=['hac-paper'],
                           search={'scope': 'test'}, focus=[{'method_id': 'hac'}],
                           review=[dict(group_id=self.group, methods=['hac'], finding='test finding')])
+
+    def record(self, data, revise=False):
+        assignments = {key(m['id']): m['primary_group'] for m in data['methods']}
+        tax = dict(criterion='output', counterexample='compression', reason='different task',
+                   decision='revise' if revise else 'keep', independent=assignments)
+        if revise:
+            tax.update(tradeoff='more groups', holdout=['hac'], reordered=assignments.copy(), moves={})
+        search = dict(query='antecedent', source='primary', finding='no change', blocked=False, changed=False)
+        b = dict(name='compression', source='table 1', expected=['HAC'],
+                 baselines=[dict(name='HAC', decision='included', method_id='hac', reason='comparison')],
+                 checks=dict(prior=True, parallel=True, followup=True),
+                 rounds=[search, dict(search, query='alternative')])
+        return dict(taxonomy=tax, branches=[b])
+
+    def test_gaps_and_repetition_cannot_settle_search(self):
+        methods = {m['id']: m for m in self.data['methods']}
+        b = self.record(self.data)['branches'][0]
+        self.assertTrue(assess(b, methods)['settled'])
+        for modified in [dict(b, expected=['HAC','missing']), dict(b, rounds=[]),
+                         dict(b, rounds=b['rounds'][:1]*2), dict(b, gaps=['no text']),
+                         dict(b, checks={}), dict(b, baselines=[dict(b['baselines'][0], decision='pending')])]:
+            with self.assertRaises(ValueError):
+                assess(modified, methods)
+        b['next'] = 'another source'
+        for flag in ('changed', 'blocked'):
+            blocked = dict(b, rounds=b['rounds'] + [dict(b['rounds'][0], **{flag: True})])
+            self.assertFalse(assess(blocked, methods)['settled'])
+
+    def test_blind_review_same_task_keeps_taxonomy(self):
+        paper = dict(self.data['papers'][0], id='extra-paper', title='different model', doi=None, arxiv_id=None)
+        method = dict(self.data['methods'][0], id='extra', name='extra', paper_ids=['extra-paper'])
+        method.pop('milestone', None)
+        self.batch.update(papers=[paper], methods=[method])
+        d = extend(self.data, self.batch, preview=True)
+        self.assertEqual(blind(d), list(reversed(blind(d, True))))
+        self.assertFalse({'name','primary_group','group_ids','id','paper_ids'} & blind(d)[0].keys())
+        self.batch['audit'] = self.record(d)
+        result = extend(self.data, self.batch)
+        self.assertEqual(result['groups'], self.data['groups'])
+        with self.assertRaises(ValueError):
+            extend(result, dict(id='skip', inputs=['hac-paper'], date=self.batch['date'],
+                                search=self.batch['search'], review=self.batch['review']))
+        result['metadata']['study_rounds'][-1]['assessment']['branches'][0]['settled'] = False
+        self.assertTrue(validate(result)['errors'])
+        self.batch['audit']['taxonomy']['independent'].pop(key('extra'))
+        with self.assertRaises(ValueError):
+            extend(self.data, self.batch)
+
+    def test_repeated_reclassification_needs_another_passage(self):
+        def move(d, batch_id, gid):
+            m = next(m for m in d['methods'] if m['id'] == 'hac')
+            change = dict(table='methods', id='hac',
+                          before=dict(primary_group=m['primary_group'], group_ids=m['group_ids']),
+                          after=dict(primary_group=gid, group_ids=[gid]))
+            b = dict(self.batch, id=batch_id, edits=[change])
+            b['audit'] = self.record(extend(d, b, preview=True), True)
+            b['audit']['taxonomy'].update(holdout=['seed'], moves={'hac':'task evidence'})
+            return b
+        # Synthetic example, with no dependency on which methods represent a branch.
+        for group in self.data['groups']:
+            group['representative_method_ids'] = []
+        first = move(self.data, 'one', 'line')
+        d = extend(self.data, first)
+        second = move(d, 'two', 'compression')
+        with self.assertRaisesRegex(ValueError, '原文位置'):
+            extend(d, second)
+        e = next(m for m in d['methods'] if m['id']=='hac')['evidence']
+        change = second['edits'][0]
+        change['before']['evidence'] = e
+        change['after']['evidence'] = e + [dict(next(i for i in e if i.get('field')=='mechanism'),
+                                               locator='section 3.1 example')]
+        self.assertEqual(extend(d, second)['metadata']['study_rounds'][-1]['assessment']['moved'], ['hac'])
+
+    def test_restore_rehomes_new_work_and_preserves_manual_records(self):
+        manual = trace(self.data, 'seed', name='manual')
+        self.data['research_tracks'].append(manual)
+        self.data['metadata']['review_decisions'] = ['keep']
+        paper = dict(self.data['papers'][0], id='extra-paper', title='another task', doi=None, arxiv_id=None)
+        m = dict(self.data['methods'][0], id='extra', name='extra', paper_ids=['extra-paper'],
+                 primary_group='other', group_ids=['other'])
+        m.pop('milestone', None)
+        self.batch.update(groups=[dict(id='other', name='other', definition='new task',
+                                  rationale='new output', representative_method_ids=['extra'])],
+                          methods=[m], papers=[paper], edges=[dict(self.data['edges'][0], id='new',
+                          source='hac', target='extra')])
+        self.batch['review'].append(dict(group_id='other', methods=['extra'], finding='new task'))
+        d = extend(self.data, self.batch, preview=True)
+        self.batch['audit'] = self.record(d, True)
+        tax = self.batch['audit']['taxonomy']
+        tax['reordered'][key('extra')] = self.group
+        with self.assertRaises(ValueError):
+            extend(self.data, self.batch)
+        tax['exceptions'] = {'extra': 'distinct output'}
+        result = extend(self.data, self.batch)
+        with self.assertRaises(ValueError):
+            restore(self.data, result, {})
+        plan = dict(extra=dict(primary_group=self.group, classification_basis='previous scope'))
+        original = copy.deepcopy(result)
+        back = restore(self.data, result, plan)
+        self.assertEqual(result, original)
+        for name in ('papers', 'research_tracks', 'edges'):
+            self.assertEqual(back[name], result[name])
+        self.assertIn(manual, back['research_tracks'])
+        self.assertEqual(back['metadata']['review_decisions'], ['keep'])
+        self.assertEqual(back['groups'], self.data['groups'])
+        self.assertEqual(back['methods'][-1]['evidence'], m['evidence'])
+        with self.assertRaises(ValueError):
+            restore(self.data, back, plan)
+        result['groups'][0]['name'] = 'later'
+        with self.assertRaises(ValueError):
+            restore(self.data, result, plan)
 
     def test_convert_and_continue(self):
         original = copy.deepcopy(self.data)

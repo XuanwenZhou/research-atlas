@@ -1756,7 +1756,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const laneMarkup = [];
     const activeGroups = (isResearch ? D.research.lanes : D.groups).filter(g => graphMethods.some(m => groupOf(m) === g.id));
     if(ongoing && !isResearch && !hasHierarchy){
-      const order = new Map([...D.metadata.study_rounds.at(-1).review.map(n => n.group_id), ...D.groups.map(g => g.id)]
+      const notes = D.metadata.study_rounds.filter(r => !r.restored).at(-1)?.review || [];
+      const order = new Map([...notes.map(n => n.group_id), ...D.groups.map(g => g.id)]
         .filter((id,i,all) => all.indexOf(id) === i).map((id,i) => [id,i]));
       activeGroups.sort((a,b) => order.get(a.id) - order.get(b.id));
     }
@@ -1853,6 +1854,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     const visible = new Set(activeGroups.map(g => g.id));
     const findings = new Map();
     for(const round of [...D.metadata.study_rounds].reverse()){
+      if(round.restored) continue;
       for(const note of round.review){
         if(visible.has(note.group_id) && !findings.has(note.group_id)) findings.set(note.group_id, note);
       }

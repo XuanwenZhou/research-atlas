@@ -6,6 +6,7 @@ from pathlib import Path
 from data_model import (duplicate_candidates, primary_text, read_json, validate,
                         verified_technical, write_json)
 from trace_paper import trace
+from review_atlas import audit
 
 
 def update_tracks(data, focus, original):
@@ -45,7 +46,7 @@ def update_tracks(data, focus, original):
         t.update({k: v for k, v in route.items() if k != 'id'})
 
 
-def extend(project, batch):
+def extend(project, batch, *, preview=False):
     """Batch rows are read and classified by the researcher, never inferred from titles."""
     if validate(project)['errors']:
         raise ValueError('请先校验原项目')
@@ -55,7 +56,7 @@ def extend(project, batch):
         raise ValueError('请记录本轮输入、实际检索范围和分支判断')
     if set(batch) - {'id', 'date', 'search', 'inputs', 'review', 'groups', 'methods', 'papers',
                      'edges', 'focus', 'edits', 'unresolved', 'domain', 'description',
-                     'coverage_limitations', 'version'}:
+                     'coverage_limitations', 'version', 'audit'}:
         raise ValueError('无法识别的批次字段，请核对格式')
     meta = data['metadata']
     rounds = meta.setdefault('study_rounds', [])
@@ -154,6 +155,11 @@ def extend(project, batch):
     rounds.append(dict(id=batch['id'], date=batch['date'], inputs=batch['inputs'],
                        review=batch['review'], added={k: len(v) for k, v in additions.items()}))
     update_tracks(data, batch.get('focus', []), original)
+    if not preview and 'audit' in batch:
+        rounds[-1]['assessment'] = audit(project, data, batch['audit'])
+        rounds[-1]['audit'] = batch['audit']
+    elif not preview and any('audit' in r for r in rounds[:-1]):
+        raise ValueError('请延续全库复审，包含保留原分类的判断')
     report = validate(data)
     if report['errors']:
         raise ValueError('更新校验失败 ' + str(report['errors'][:3]))
@@ -165,11 +171,15 @@ def main():
     p.add_argument('project', type=Path)
     p.add_argument('batch', type=Path, help='Reviewed changes and branch findings in JSON')
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--replay-legacy', action='store_true', help='Replay a pre-1.5 batch without an audit')
     args = p.parse_args()
     try:
         if args.output.exists():
             raise ValueError('请使用新的输出路径，保留原项目')
-        result = extend(read_json(args.project), read_json(args.batch))
+        batch = read_json(args.batch)
+        if 'audit' not in batch and not args.replay_legacy:
+            raise ValueError('缺少全库分类复审和检索覆盖记录。重放旧版批次可使用 --replay-legacy')
+        result = extend(read_json(args.project), batch)
         write_json(args.output, result)
         print(f"已更新 {len(result['papers'])} 篇论文，{len(result['groups'])} 个分类。请构建新目录。")
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
