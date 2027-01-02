@@ -14,7 +14,7 @@ from review_atlas import assess, blind, key, restore
 from trace_paper import trace
 from start_trace import identify, discover, start
 from data_model import coverage_summary, read_json, validate, duplicate_candidates, merge_papers, arxiv_key
-from build_html import build
+from build_html import build, recognition_notes
 from export_bibliography import export, bib_escape
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +26,62 @@ class PipelineTests(unittest.TestCase):
         return {e['code'] for e in validate(self.data)['errors']}
     def warn_codes(self):
         return {w['code'] for w in validate(self.data)['warnings']}
+    def paper_honors(self):
+        p = self.data['papers'][0]
+        rec = dict(checked_at='2026-09-02', venue_url='https://example.org/proceedings',
+                   presentation='Oral', presentation_url='https://example.org/program',
+                   award_sources=['https://example.org/awards'],
+                   awards=[dict(kind='award', name='Best Paper', year=2025, issuer='Example',
+                                award_url='https://example.org/winner'),
+                           dict(kind='nomination', name='Technical Prize', year=2026, issuer='Example',
+                                award_url='https://example.org/nominee')])
+        p.update(venue='Example 2025', publication_status='published', recognition=rec)
+        return rec
+
+    def test_paper_honors_exports_and_counts(self):
+        rec = self.paper_honors()
+        self.assertFalse(self.codes())
+        notes = '\n'.join(recognition_notes(self.data))
+        self.assertIn('确认获奖 1 项、提名 1 项', notes)
+        with tempfile.TemporaryDirectory() as d:
+            export(self.data, d)
+            with open(Path(d)/'bibliography.csv', encoding='utf-8-sig', newline='') as fp:
+                row = next(csv.DictReader(fp))
+            self.assertEqual(row['presentation'], 'Oral')
+            self.assertEqual(row['awards'], 'Example 2025 · Best Paper')
+            self.assertEqual(row['nominations'], 'Example 2026 · Technical Prize')
+            bib = (Path(d)/'bibliography.bib').read_text(encoding='utf8')
+            self.assertIn('Nominated: Example 2026 · Technical Prize', bib)
+        rec['awards'] = []
+        self.assertIn('确认获奖 0 项', '\n'.join(recognition_notes(self.data)))
+
+    def test_publication_cannot_imply_an_award(self):
+        for change in [dict(name='Highlight'), dict(name='Oral Presentation'), dict(name='ICCV 2025 Highlight'), dict(kind='poster'),
+                       dict(award_url=''), dict(issuer=''), dict(year=2030)]:
+            rec = self.paper_honors()
+            rec['awards'][0].update(change)
+            self.assertIn('recognition', self.codes())
+        rec = self.paper_honors()
+        rec['awards'].append(dict(rec['awards'][0], kind='nomination'))
+        self.assertIn('recognition', self.codes())
+
+    def test_recognition_requires_sources_and_date(self):
+        for change in [dict(checked_at=''), dict(checked_at='2026'), dict(presentation_url=None),
+                       dict(venue_url='file:///test'), dict(award_sources=['bad']), dict(awards={})]:
+            self.paper_honors().update(change)
+            self.assertIn('recognition', self.codes())
+        self.paper_honors()
+        self.data['papers'][0]['venue'] = 'arXiv 2025'
+        self.assertIn('recognition', self.codes())
+
+    def test_merge_does_not_drop_paper_awards(self):
+        self.paper_honors()
+        a, b = self.data['papers'][:2]
+        b.update(copy.deepcopy(a), id='duplicate')
+        b['recognition']['awards'] = []
+        with self.assertRaisesRegex(ValueError, '获奖依据'):
+            merge_papers(self.data, {'duplicate':a['id']})
+
     def test_example_is_structurally_valid(self):
         self.assertFalse(validate(self.data)['errors'])
         self.assertTrue(self.data['metadata']['is_synthetic'])

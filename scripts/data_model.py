@@ -122,6 +122,58 @@ def source_key(e):
     return (parsed.hostname or '') + parsed.path.rstrip('/')
 
 
+def validate_recognition(paper, loc, issue):
+    """A paper can receive multiple honors, including awards years after publication."""
+    if 'recognition' not in paper:
+        return
+    rec = paper['recognition']
+    def error(msg):
+        issue('error', 'recognition', loc + '.recognition', msg)
+
+    def text(x):
+        return isinstance(x, str) and bool(x.strip())
+
+    if not isinstance(rec, dict):
+        error('发表与获奖核验记录应为对象')
+        return
+    checked = rec.get('checked_at')
+    if not (isinstance(checked, str) and len(checked) == 10 and date_ok(checked)):
+        error('请填写实际核验日期')
+        return
+    if not text(paper.get('venue')) or not valid_url(rec.get('venue_url')):
+        error('请提供刊会或预印本平台及其来源')
+    status = paper.get('publication_status')
+    if status not in ('published', 'accepted', 'preprint', 'submitted', 'unknown'):
+        error('发表状态无效')
+    elif status in ('published', 'accepted') and re.match(r'^arxiv\b', str(paper.get('venue')), re.I):
+        error('arXiv 收录不能证明正式发表或录用')
+    if 'presentation' in rec or 'presentation_url' in rec:
+        if not text(rec.get('presentation')) or not valid_url(rec.get('presentation_url')):
+            error('展示形式须注明出处')
+    sources = rec.get('award_sources', [])
+    if not isinstance(sources, list) or not all(valid_url(u) for u in sources):
+        error('核对过的获奖名单须为网址数组')
+    awards = rec.get('awards', [])
+    if not isinstance(awards, list):
+        error('奖项须为数组')
+        return
+    seen = set()
+    for a in awards:
+        if (not isinstance(a, dict) or a.get('kind') not in ('award', 'nomination')
+                or not all(text(a.get(k)) for k in ('name', 'issuer'))
+                or type(a.get('year')) is not int or not 1000 <= a['year'] <= int(checked[:4])
+                or not valid_url(a.get('award_url'))):
+            error('奖项和提名须注明类型、正式名称、颁发方、年份及官方依据')
+            continue
+        if re.fullmatch(r'(?:(?:[A-Z-]+\s+)?\d{4}\s+)?(?:oral|spotlight|highlight|poster|口头报告|海报)(?: presentation)?',
+                        a['name'].strip(), re.I):
+            error('展示形式请单独填写')
+        identity = (a['issuer'].strip().casefold(), a['year'], a['name'].strip().casefold())
+        if identity in seen:
+            error('同一奖项不能重复或同时列为提名与获奖')
+        seen.add(identity)
+
+
 def validate_details(method, loc, issue):
     """Optional fields. A verified landmark needs both original and independent work."""
     def error(code, msg):
@@ -325,6 +377,7 @@ def validate(data):
             issue('warning', 'unverified', loc, '信息仍有待核或争议')
     for ident, p in tables['papers'].items():
         loc = 'papers.' + ident
+        validate_recognition(p, loc, issue)
         if not p.get('title'):
             issue('error', 'title', loc, '缺少论文标题')
         if p.get('seed_reference') is not None and not isinstance(p['seed_reference'], bool):
@@ -722,6 +775,12 @@ def merge_papers(data, plan):
     for old, kept in plan.items():
         clusters.setdefault(kept, [by_id[kept]]).append(by_id[old])
     for kept, cluster in clusters.items():
+        reviewed = [p for p in cluster if p.get('recognition')]
+        if reviewed and any(p.get('recognition') != reviewed[0]['recognition']
+                            or p.get('venue') != reviewed[0].get('venue') for p in reviewed):
+            raise ValueError(f'{kept}: 发表或获奖依据不同，先核对版本及奖项')
+        if reviewed and cluster[0].get('venue') and cluster[0]['venue'] != reviewed[0].get('venue'):
+            raise ValueError(f'{kept}: 请保留与发表证据一致的版本')
         if len({p['seed_reference'] for p in cluster if p.get('seed_reference') is not None}) > 1:
             raise ValueError(f'{kept}: 目标论文书目核对结论冲突，先人工核对')
         for field, normalizer in [('doi', doi_key), ('arxiv_id', arxiv_key)]:

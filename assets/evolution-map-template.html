@@ -495,6 +495,11 @@ a,button,input,select{-webkit-tap-highlight-color:transparent}
   overflow-wrap:anywhere;font-weight:700;color:var(--ink);
 }
 .method-detail .paper-title{font-size:12.5px;color:var(--muted);line-height:1.68;margin:0 0 14px}
+.paper-credits{font-size:12.5px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere;margin:-5px 0 14px}
+.paper-credits p{margin:2px 0}
+.paper-credits b{color:var(--ink);font-weight:650;margin-right:7px}
+.paper-credits .honor a{font-weight:650}
+.paper-credits [hidden]{display:none}
 .detail-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .detail-links a,.detail-links button{
   font-size:12px;font-weight:550;padding:6px 12px;border:1px solid var(--line);
@@ -1102,7 +1107,9 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   const searchable = new Map(D.methods.map(m => [m.id, norm([
     m.name, displayText(m.name), m.title, displayText(m.title), m.tech, m.problem, m.category,
     m.publication?.label, groups.get(m.group)?.name,
-    ...m.papers.map(p => [p.title, displayText(p.title), p.arxiv_id, p.doi, p.venue]),
+    ...m.papers.map(p => [p.title, displayText(p.title), p.arxiv_id, p.doi, p.venue,
+      p.recognition?.presentation, ...(p.recognition?.awards || []).map(a =>
+        [a.kind === 'award' ? '获奖' : '提名', a.issuer, a.year, a.name].join(' '))]),
     ...(m.authors || []), ...(m.aliases || []), ...(m.modules || []), ...(m.tags || [])
   ].flat().join(' '))]));
 
@@ -1269,13 +1276,14 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
 
 
   const columnsForCard = {
+    publication:'发表与展示', awards:'论文奖项',
     problem:'研究问题', mechanism:'核心机制', contributions:'创新贡献', limitations:'方法局限',
     code:'代码与权重', summary:'复现概览', training:'训练成本', inference:'推理成本',
     datasets:'数据规模', calls:'调用费用', value:'方法价值', scenarios:'适用场景',
     modules:'涉及模块', info:'论文信息', taxonomy:'分类依据', relations:'演进关系', sources:'参考来源'
   };
   const presets = {
-    read:ongoing ? ['problem','mechanism','contributions','limitations'] : ['problem','mechanism','code','summary'],
+    read:['publication','awards',...(ongoing ? ['problem','mechanism','contributions','limitations'] : ['problem','mechanism','code','summary'])],
     run:['code','summary','training','inference','datasets','calls'],
     all:Object.keys(columnsForCard)
   };
@@ -1283,7 +1291,15 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
   let chosen = new Set(presets.read);
   try{
     const saved = JSON.parse(localStorage.getItem(cardKey));
-    if(Array.isArray(saved)) chosen = new Set(saved.filter(k => presets.all.includes(k)));
+    if(Array.isArray(saved)){
+      chosen = new Set(saved.filter(k => presets.all.includes(k)));
+      if(!localStorage.getItem(cardKey+'-v16')){
+        for(const mode of [presets.read,presets.all]){
+          const old = mode.slice(2);
+          if(old.length === chosen.size && old.every(k => chosen.has(k))) chosen = new Set(mode);
+        }
+      }
+    }
   }catch{}
 
   function controls(){
@@ -1309,12 +1325,13 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
         part.hidden = !chosen.has(part.dataset.section) || (reading && !!part.querySelector('.code-pending'));
       });
       card.querySelector('[data-all]').textContent = chosen.size === presets.all.length ? '清空' : '全选';
+      card.querySelectorAll('.paper-credits').forEach(box => box.hidden = !box.querySelector('[data-section]:not([hidden])'));
       card.querySelector('.card-empty').hidden = !!card.querySelector('[data-section]:not([hidden])');
     });
   }
   function chooseFields(fields){
     chosen = new Set(fields);
-    try{localStorage.setItem(cardKey, JSON.stringify([...chosen]));}catch{}
+    try{localStorage.setItem(cardKey, JSON.stringify([...chosen]));localStorage.setItem(cardKey+'-v16','1');}catch{}
     syncCards();
   }
   function togglePicker(card, show, focus=false){
@@ -1488,17 +1505,34 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     return m.milestone.kind === 'breakthrough' ? '突破' : '开创';
   }
 
+  function paperCredits(m){
+    return m.papers.map(p => {
+      const r = p.recognition || {}, pub = p.legacy?.publication || {};
+      const venue = p.venue || (/^(已发表|已录用|发表记录|会议记录)/.test(pub.status || '') ? pub.label : '');
+      const label = {published:'发表', accepted:'录用', preprint:'预印本', submitted:'投稿中'}[p.publication_status] || '刊会';
+      const year = String(p.publication_date || '').slice(0,4);
+      const name = venue && year && !/\b(?:19|20)\d{2}\b/.test(venue) ? venue + ' ' + year : venue;
+      const same = r.presentation && r.venue_url === r.presentation_url;
+      const formatted = link(r.venue_url, same ? name+' · '+r.presentation : name) || E(displayText(name || '待核实'));
+      const presentation = r.presentation && !same ? ' · ' + (link(r.presentation_url,r.presentation) || E(r.presentation)) : '';
+      const honors = (r.awards || []).map(a => {
+        const name = a.issuer + ' ' + a.year + ' · ' + a.name;
+        return '<p class="honor"><b>' + (a.kind === 'nomination' ? '提名' : '获奖') + '</b>' +
+          (link(a.award_url,name) || E(name)) + '</p>';
+      }).join('');
+      const check = r.award_sources?.length ? '<span title="核对至 '+E(r.checked_at)+'，仅限所查名单">未查到获奖记录</span>' : '待核实';
+      const title = m.papers.length > 1 ? '<p>' + (link(p.url,p.title) || E(displayText(p.title))) + '</p>' : '';
+      return `<div class="paper-credits">${title}
+        <p data-section="publication"><b>${label}</b>${formatted}${presentation}</p>
+        <div data-section="awards">${honors || '<p><b>奖项</b>' + check + '</p>'}</div></div>`;
+    }).join('');
+  }
+
   function paperInfo(m){
     return m.papers.map(p => {
-      const pub = p.legacy?.publication || {};
-      const published = /^(已发表|已录用|发表记录|会议记录)/.test(pub.status || '');
-      const venue = p.venue || (published ? pub.label : '');
-      const status = {published:'已发表', accepted:'已录用', preprint:'预印本', submitted:'投稿中'}[p.publication_status];
       const rows = [
         p.first_public_date ? `<div><b>首次公开：</b>${E(p.first_public_date)}</div>` : '',
         p.publication_date ? `<div><b>正式发表：</b>${E(p.publication_date)}</div>` : '',
-        venue ? `<div><b>发表 / 录用：</b>${E(displayText(venue))}</div>` : '',
-        status ? `<div><b>发表状态：</b>${E(status)}</div>` : '',
       ].filter(Boolean);
       const title = m.papers.length > 1 ? `<p>${link(p.url,p.title) || E(displayText(p.title))}</p>` : '';
       return rows.length || title ? `<section class="detail-field date-evidence"><h4>论文信息</h4>${title}<div class="meta-grid">${rows.join('')}</div></section>` : '';
@@ -1537,6 +1571,7 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       </div>
       <${dialog ? 'h2 id="dialog-title"' : 'h3'}>${E(displayText(m.name))}</${dialog ? 'h2' : 'h3'}>
       <p class="paper-title">${link(m.url,m.title) || E(displayText(m.title))}</p>
+      ${paperCredits(m)}
       ${mark ? `<p class="milestone-note"><b title="${E(m.milestone.scope)}">${mark}点</b>${E(m.milestone.point || m.milestone.reason)}</p>` : ''}
       <div class="detail-links"><button type="button" data-locate="${E(id)}">在演进图中定位</button>
         ${track ? `<button type="button" data-trace="${E(track.id)}">论文回溯</button>` : ''}</div>
@@ -2132,10 +2167,19 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
     if(!ids.has(seedId)) delete metadata.target_method_id;
     return {...D.canonical, metadata, papers:D.canonical.papers.filter(p => pids.has(p.id)), methods:ms, groups:D.canonical.groups.map(g => ({...g, representative_method_ids:(g.representative_method_ids || []).filter(id => ids.has(id))})), edges:D.canonical.edges.filter(e => ids.has(e.source) && ids.has(e.target)), research_tracks:[]};
   }
+  function recognitionFields(p){
+    const r = p.recognition || {}, awards = r.awards || [];
+    const labels = kind => awards.filter(a => a.kind === kind).map(a => a.issuer+' '+a.year+' · '+a.name).join('; ');
+    return {venue_url:r.venue_url, presentation:r.presentation, presentation_url:r.presentation_url,
+      awards:labels('award'), nominations:labels('nomination'), award_urls:awards.map(a => a.award_url).join('; '),
+      award_sources:(r.award_sources || []).join('; '), recognition_checked_at:r.checked_at};
+  }
   function bibliographyCSV(papers){
     const keys = ['id','title','authors','doi','arxiv_id','first_public_date','publication_date','venue','publication_status','url','verification'];
     const cell = value => {let s = String(value ?? ''); if(/^\s*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"';};
-    return '\ufeff' + [keys, ...papers.map(p => keys.map(k => k === 'authors' ? (p.authors || []).join('; ') : p[k]))].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+    const header = keys.concat(Object.keys(recognitionFields({})));
+    const rows = papers.map(p => keys.map(k => k === 'authors' ? (p.authors || []).join('; ') : p[k]).concat(Object.values(recognitionFields(p))));
+    return '\ufeff' + [header, ...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
   function bibliographyBib(papers){
     const chars = {'\\':'{\\textbackslash}','{':'\\{','}':'\\}','&':'\\&','%':'\\%','$':'\\$','#':'\\#','_':'\\_','~':'{\\textasciitilde}','^':'{\\textasciicircum}'};
@@ -2145,6 +2189,8 @@ dialog::backdrop{background:rgba(13,17,23,.56);backdrop-filter:blur(3px)}
       if(date) fields.year = date.slice(0, 4);
       if(p.venue) fields.howpublished = p.venue;
       if(p.arxiv_id) fields.archivePrefix = 'arXiv';
+      const r = recognitionFields(p);
+      fields.note = [r.awards, r.nominations ? 'Nominated: '+r.nominations : '', r.presentation].filter(Boolean).join('; ');
       return '@misc{' + p.id + ',\n' + Object.entries(fields).filter(([, v]) => v).map(([k, v]) => '  ' + k + ' = {' + (k === 'title' ? '{' + escape(v) + '}' : escape(v)) + '}').join(',\n') + '\n}';
     }).join('\n\n') + '\n';
   }

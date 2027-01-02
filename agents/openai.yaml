@@ -4,6 +4,6 @@ interface:
   icon_small: "./assets/research-atlas-icon.png"
   icon_large: "./assets/research-atlas-logo.svg"
   brand_color: "#1D3C6A"
-  default_prompt: "使用 $research-evolution-map，单篇默认深度回溯，也可指定快速或扩展。逐项核对实验对照，分支轮流补查。每批新增后复审全库，只有证据充分时才调整分类。保留每个回溯入口，更新复现条件、离线图谱和文献清单。"
+  default_prompt: "使用 $research-evolution-map，单篇默认深度回溯，也可指定快速或扩展。逐项核对实验对照、发表刊会与论文奖项，分支轮流补查。每批新增后复审全库，只有证据充分时才调整分类。保留每个回溯入口，更新复现条件、离线图谱和文献清单。"
 policy:
   allow_implicit_invocation: false

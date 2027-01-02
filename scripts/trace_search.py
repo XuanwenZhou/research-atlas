@@ -21,7 +21,7 @@ def fetch(url):
     for delay in (0.6, 2):
         time.sleep(delay)
         try:
-            with urlopen(Request(url, headers={'User-Agent': 'ResearchAtlas/1.5'}), timeout=18) as response:
+            with urlopen(Request(url, headers={'User-Agent': 'ResearchAtlas/1.6'}), timeout=18) as response:
                 return json.load(response)
         except OSError as exc:
             if delay == 2 or (isinstance(exc, HTTPError) and exc.code < 500):

@@ -109,6 +109,8 @@ Revisit the branches and check how the new work relates to earlier methods.
 
 For example, adding HAC and Octree-GS to a study of Scaffold-GS shows how anchors support both compression and distance-dependent detail. Switch between the full atlas and each paper’s trace. The [review report and complete project](references/research-workflow.md#持续调研) retain the reasoning behind each revision.
 
+**Check publication and award details.** Paper cards show the venue, year and presentation format. [Awards and nominations](references/paper-extraction-schema.md#发表与奖项) link to official records. Oral, Spotlight and Highlight appear under presentation format. Toggle the two fields independently or search by venue or award name.
+
 **Every batch gets a fresh review.** A model swap can leave the original categories intact. When a branch mixes distinct tasks, classify the collection with old labels hidden, change the reading order and check the boundary against held-out papers. You can [restore the previous taxonomy](references/continuous-review.md) while keeping new papers and evidence.
 
 **Follow each branch.** Check the main experimental comparisons, then look for predecessors, parallel work outside the bibliography and independent follow-ups. Searches rotate across branches. The report records open questions and where to resume.

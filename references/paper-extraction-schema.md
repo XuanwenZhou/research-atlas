@@ -8,6 +8,23 @@ id、title（完整标题）、authors（原署名顺序字符串数组）、url
 
 新增记录填 inclusion_reason、route_status（existing/new_branch/bridge）、related_method_ids。aliases、previous_ids、legacy 保存别名、合并身份和无损旧记录。
 
+### 发表与奖项
+
+逐篇按题名、作者和版本核对出版社、正式论文集、会议日程或录用公告。把期刊或会议简称和年份写入 `venue`。经核实的期刊发表与会议报告可以并列。区分已录用和正式发表。只有预印本时标明平台和预印本状态，保留首次公开日期。同名会议摘要不能直接认作正式全文。
+
+查主办方获奖公告、证书和提名名单。核对具体论文、奖项全称、年份和颁发方。多年后颁发的奖按实际获奖年份填写。仅把明确授予论文的奖项记入论文，作者个人荣誉、竞赛名次和展示形式分开处理。最终获奖后，同一奖项只保留获奖结果。
+
+在每篇已核论文上填写 `recognition` 对象，旧项目可缺省。信息不全时保留已核字段，不得虚构获奖或断言未获奖。
+
+| 字段 | 内容 |
+|---|---|
+| `checked_at`、`venue_url` | 核验日期 YYYY-MM-DD 和发表、录用或预印本出处 |
+| `presentation`、`presentation_url` | 可选。按日程写 Oral、Spotlight、Highlight、Poster 等及来源。若跨会展示，写清实际展示会议和年份 |
+| `award_sources` | 实际查过的官方获奖或提名名单网址数组。名单无法打开、年份不符或只有搜索摘要时留空 |
+| `awards` | 数组。每项写入 `kind`（award 或 nomination）、`name`、`issuer`、整数 `year` 和官方 `award_url`。同一论文可以获得多项不同的奖 |
+
+速读卡片在论文标题下显示两行，可分别关闭。查过名单但没有匹配时显示“未查到获奖记录”，缺少有效名单时显示“待核实”。完整依据保存在项目和 CSV。图中节点不追加刊会与奖项。新一轮收到论文时回查先前预印本、待核项目和后来颁发的奖项。
+
 新建单篇回溯项目用 `metadata.trace_intensity` 记录 quick、deep 或 extended。对照目标版本的文末书目后，在其他论文上填写 `seed_reference`。列入书目为 true，核实未列入为 false，尚未核对为 null。数据库没有返回一篇论文时，不能据此填 false。检索来源与技术关系另记。报告按方法关联的论文去重，排除目标论文。旧项目可不填。
 
 ## methods

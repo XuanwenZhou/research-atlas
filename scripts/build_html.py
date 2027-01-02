@@ -9,6 +9,26 @@ from data_model import (TRACE_LEVELS, read_json, write_json, validate, html_payl
 from export_bibliography import export
 
 
+def recognition_notes(data):
+    papers = data['papers']
+    records = [p.get('recognition', {}) for p in papers]
+    reviewed = sum(bool(r) for r in records)
+    if not reviewed:
+        return []
+    honors = [a for r in records for a in r.get('awards', [])]
+    wins = sum(a['kind'] == 'award' for a in honors)
+    checks = sum(bool(r.get('award_sources') or r.get('awards')) for r in records)
+    lines = ['', '## 发表与奖项', '',
+             f"已核对 {reviewed}/{len(papers)} 篇的发表状态，{checks} 篇有获奖名单或结果记录。"
+             f"确认获奖 {wins} 项、提名 {len(honors)-wins} 项。报告形式单独列出。", '',
+             '未查到记录只表示所查名单没有对应条目。未能核对的论文保留待核状态。', '']
+    for p, r in zip(papers, records):
+        for a in r.get('awards', []):
+            kind = '获奖' if a['kind'] == 'award' else '提名'
+            lines.append(f"- {kind}　{p['title']} · [{a['issuer']} {a['year']} · {a['name']}]({a['award_url']})")
+    return lines
+
+
 def study_notes(data):
     rounds = data['metadata'].get('study_rounds', [])
     if not rounds:
@@ -112,7 +132,7 @@ def build(data, output, strict=False):
     md = ['# 文献检索与核验报告', '', f"领域：{data['metadata'].get('domain', '')}",
           f"检索截止：{data['metadata'].get('search_cutoff') or '未记录'}", f"构建时间（UTC）：{dt.datetime.now(dt.timezone.utc).isoformat()}",
           '', '## 实际数据', '', *[f'- {k}: {v}' for k, v in counts.items()],
-          *trace_notes, *study_notes(data),
+          *trace_notes, *study_notes(data), *recognition_notes(data),
           '', '## 标注与复现资料', '',
           f"领域开创 {marks['field']} 项，分支开创 {marks['branch']} 项，关键突破 {marks['breakthrough']} 项。",
           f"官方仓库 {statuses['official']} 项，第三方复现 {statuses['third_party']} 项，作者明确未开源 {statuses['not_open']} 项，"
